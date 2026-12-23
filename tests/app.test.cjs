@@ -1,0 +1,413 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const vm = require("node:vm");
+
+const ROOT = path.resolve(__dirname, "..");
+const countries = JSON.parse(fs.readFileSync(path.join(ROOT, "data", "countries.json"), "utf8"));
+
+class FakeTextNode {
+  constructor(text) {
+    this.textContent = String(text);
+  }
+}
+
+class FakeElement {
+  constructor(tag) {
+    this.tagName = tag.toUpperCase();
+    this.children = [];
+    this.parent = null;
+    this.attributes = {};
+    this.dataset = {};
+    this.listeners = {};
+    this._className = "";
+    this.textContent = "";
+    this.hidden = false;
+    this.disabled = false;
+    this.value = "";
+    this.open = false;
+    this.src = "";
+    this.alt = "";
+    this.classList = {
+      add: (...names) => {
+        const set = new Set(this._className.split(" ").filter(Boolean));
+        names.forEach((name) => set.add(name));
+        this._className = [...set].join(" ");
+      },
+      remove: (...names) => {
+        const set = new Set(this._className.split(" ").filter(Boolean));
+        names.forEach((name) => set.delete(name));
+        this._className = [...set].join(" ");
+      },
+      contains: (name) => this._className.split(" ").includes(name),
+    };
+  }
+
+  get className() {
+    return this._className;
+  }
+
+  set className(value) {
+    this._className = String(value);
+  }
+
+  append(...nodes) {
+    for (const node of nodes) {
+      if (typeof node === "string") {
+        this.children.push(new FakeTextNode(node));
+      } else {
+        node.parent = this;
+        this.children.push(node);
+      }
+    }
+  }
+
+  replaceChildren(...nodes) {
+    this.children = [];
+    this.append(...nodes);
+  }
+
+  setAttribute(name, value) {
+    this.attributes[name] = String(value);
+    if (name === "open") this.open = true;
+  }
+
+  getAttribute(name) {
+    return Object.prototype.hasOwnProperty.call(this.attributes, name) ? this.attributes[name] : null;
+  }
+
+  removeAttribute(name) {
+    delete this.attributes[name];
+  }
+
+  addEventListener(type, handler) {
+    (this.listeners[type] = this.listeners[type] || []).push(handler);
+  }
+
+  dispatch(type, event = {}) {
+    event.target = event.target || this;
+    let node = this;
+    while (node) {
+      for (const handler of node.listeners[type] || []) handler(event);
+      node = node.parent;
+    }
+  }
+
+  focus() {
+    this.focused = true;
+  }
+
+  matches(selector) {
+    if (selector === "button") return this.tagName === "BUTTON";
+    if (selector === "button[data-lang]") return this.tagName === "BUTTON" && this.dataset.lang !== undefined;
+    if (selector === "button[data-theme]") return this.tagName === "BUTTON" && this.dataset.theme !== undefined;
+    if (selector === "button.country") return this.tagName === "BUTTON" && this.classList.contains("country");
+    return false;
+  }
+
+  closest(selector) {
+    let node = this;
+    while (node) {
+      if (node.matches && node.matches(selector)) return node;
+      node = node.parent;
+    }
+    return null;
+  }
+
+  querySelectorAll(selector) {
+    const result = [];
+    const visit = (node) => {
+      for (const child of node.children) {
+        if (child.tagName && child.matches(selector)) result.push(child);
+        if (child.children) visit(child);
+      }
+    };
+    visit(this);
+    return result;
+  }
+
+  showModal() {
+    this.open = true;
+  }
+
+  close() {
+    this.open = false;
+  }
+}
+
+function createHarness() {
+  const all = [];
+  const byId = new Map();
+  const storage = new Map();
+  const timers = new Map();
+  let timerId = 0;
+  let blobUrlId = 0;
+  let lastBlob = null;
+
+  const document = {
+    title: "",
+    documentElement: { lang: "de", dataset: {} },
+    createElement(tag) {
+      const element = new FakeElement(tag);
+      all.push(element);
+      return element;
+    },
+    createTextNode(text) {
+      return new FakeTextNode(text);
+    },
+    getElementById(id) {
+      return byId.get(id) || null;
+    },
+    querySelectorAll(selector) {
+      if (selector === ".screen") return all.filter((element) => element.classList.contains("screen"));
+      if (selector === "[data-i18n]") return all.filter((element) => element.dataset.i18n !== undefined);
+      return [];
+    },
+  };
+
+  function el(tag, id, options = {}) {
+    const element = new FakeElement(tag);
+    element.id = id;
+    if (options.className) element.className = options.className;
+    if (options.hidden) element.hidden = true;
+    if (options.i18n) element.dataset.i18n = options.i18n;
+    if (options.lang) element.dataset.lang = options.lang;
+    if (options.theme) element.dataset.theme = options.theme;
+    all.push(element);
+    if (id) byId.set(id, element);
+    return element;
+  }
+
+  const brand = el("div", "brand");
+  const langSwitch = el("div", "lang-switch");
+  langSwitch.append(el("button", "", { lang: "de" }), el("button", "", { lang: "en" }));
+  const themeSwitch = el("div", "theme-switch");
+  themeSwitch.append(
+    el("button", "", { theme: "light", i18n: "themeLight" }),
+    el("button", "", { theme: "dark", i18n: "themeDark" }),
+  );
+
+  el("section", "screen-start", { className: "screen" });
+  el("section", "screen-game", { className: "screen", hidden: true });
+  el("section", "screen-over", { className: "screen", hidden: true });
+  el("h1", "start-title", { i18n: "title" });
+  el("div", "start-highscore", { hidden: true });
+  el("strong", "start-highscore-value");
+  el("button", "start-button", { i18n: "start" });
+  el("button", "credits-button", { i18n: "credits" });
+  el("span", "lives");
+  el("strong", "score");
+  el("strong", "streak");
+  el("strong", "multiplier");
+  el("img", "flag");
+  el("div", "feedback");
+  el("input", "search");
+  el("div", "country-list");
+  el("button", "next-button", { hidden: true });
+  el("p", "new-highscore", { hidden: true, i18n: "newHighscore" });
+  el("strong", "over-score");
+  el("strong", "over-streak");
+  el("strong", "over-highscore");
+  el("button", "again-button", { i18n: "playAgain" });
+  el("button", "home-button", { i18n: "home" });
+  el("dialog", "credits-dialog");
+  el("button", "credits-close");
+  el("p", "credits-intro");
+  el("p", "oman-credit");
+  el("summary", "sources-summary");
+  el("ul", "credits-list");
+
+  const context = {
+    console,
+    document,
+    navigator: { language: "de-CH" },
+    localStorage: {
+      getItem: (key) => (storage.has(key) ? storage.get(key) : null),
+      setItem: (key, value) => storage.set(key, String(value)),
+    },
+    matchMedia: () => ({ matches: false }),
+    Blob: class Blob {
+      constructor(parts, options = {}) {
+        this.parts = parts;
+        this.type = options.type;
+      }
+    },
+    URL: {
+      createObjectURL(blob) {
+        lastBlob = blob;
+        blobUrlId += 1;
+        return "blob:" + blobUrlId;
+      },
+      revokeObjectURL() {},
+    },
+    setTimeout(fn, ms) {
+      timerId += 1;
+      timers.set(timerId, { fn, ms, cleared: false });
+      return timerId;
+    },
+    clearTimeout(id) {
+      if (timers.has(id)) timers.get(id).cleared = true;
+    },
+  };
+  context.window = context;
+  vm.createContext(context);
+
+  const run = (file) => vm.runInContext(fs.readFileSync(path.join(ROOT, file), "utf8"), context, { filename: file });
+  run("src/logic.js");
+  vm.runInContext("const COUNTRIES = " + JSON.stringify(countries) + ";", context, { filename: "data" });
+  run("src/app.js");
+
+  const $ = (id) => byId.get(id);
+  const click = (element) => element.dispatch("click", { target: element });
+  const runPendingTimers = () => {
+    for (const [id, timer] of timers) {
+      if (!timer.cleared) {
+        timer.cleared = true;
+        timer.fn();
+      }
+      timers.delete(id);
+    }
+  };
+  const currentCountry = () => {
+    assert.ok(lastBlob, "a flag blob was rendered");
+    const country = countries.find((c) => c.svg === lastBlob.parts[0]);
+    assert.ok(country, "rendered flag belongs to a country");
+    return country;
+  };
+  const listButtons = () => $("country-list").children.filter((child) => child.classList && child.classList.contains("country"));
+
+  return { $, click, runPendingTimers, currentCountry, listButtons, context, storage, brand, langSwitch, themeSwitch };
+}
+
+test("app starts on start screen with system defaults", () => {
+  const h = createHarness();
+  assert.equal(h.$("screen-start").hidden, false);
+  assert.equal(h.$("screen-game").hidden, true);
+  assert.equal(h.$("screen-over").hidden, true);
+  assert.equal(h.context.document.documentElement.dataset.theme, "light");
+  assert.equal(h.context.document.documentElement.lang, "de");
+  assert.equal(h.$("start-button").textContent, "Spiel starten");
+  assert.equal(h.$("start-highscore").hidden, true);
+});
+
+test("language and theme toggles update UI and persist", () => {
+  const h = createHarness();
+  const darkButton = h.themeSwitch.children[1];
+  const enButton = h.langSwitch.children[1];
+
+  h.click(darkButton);
+  assert.equal(h.context.document.documentElement.dataset.theme, "dark");
+  assert.equal(darkButton.getAttribute("aria-pressed"), "true");
+  assert.equal(h.themeSwitch.children[0].getAttribute("aria-pressed"), "false");
+
+  h.click(enButton);
+  assert.equal(h.context.document.documentElement.lang, "en");
+  assert.equal(h.$("start-button").textContent, "Start game");
+  assert.equal(h.$("brand").textContent, "Flag Quiz");
+  assert.equal(enButton.getAttribute("aria-pressed"), "true");
+
+  const saved = JSON.parse(h.storage.get("flaggen-quiz"));
+  assert.equal(saved.lang, "en");
+  assert.equal(saved.theme, "dark");
+});
+
+test("full round flow: search, correct answer, wrong answer, game over", () => {
+  const h = createHarness();
+  h.click(h.$("start-button"));
+
+  assert.equal(h.$("screen-game").hidden, false);
+  assert.equal(h.$("lives").children.length, 3);
+  assert.equal(h.$("lives").children.every((heart) => !heart.classList.contains("lost")), true);
+  assert.equal(h.listButtons().length, 197);
+
+  h.$("search").value = "germany";
+  h.$("search").dispatch("input", { target: h.$("search") });
+  assert.equal(h.listButtons().length, 1);
+  assert.equal(h.listButtons()[0].textContent, "Deutschland");
+  h.$("search").value = "";
+  h.$("search").dispatch("input", { target: h.$("search") });
+  assert.equal(h.listButtons().length, 197);
+
+  // Correct answer.
+  const first = h.currentCountry();
+  const correctButton = h.listButtons().find((button) => button.dataset.iso === first.iso);
+  h.click(correctButton);
+  assert.equal(h.$("score").textContent, 10);
+  assert.equal(h.$("streak").textContent, 1);
+  assert.equal(h.$("feedback").className, "feedback correct");
+  assert.equal(h.listButtons().every((button) => button.disabled), true);
+  assert.equal(
+    h.listButtons().find((button) => button.dataset.iso === first.iso).classList.contains("correct"),
+    true,
+  );
+  h.runPendingTimers();
+  assert.equal(h.$("feedback").textContent, "");
+  assert.equal(h.listButtons().every((button) => !button.disabled), true);
+
+  // Three wrong answers end the game.
+  for (let i = 0; i < 3; i++) {
+    const current = h.currentCountry();
+    const wrongButton = h.listButtons().find((button) => button.dataset.iso !== current.iso);
+    h.click(wrongButton);
+    assert.equal(h.$("feedback").className, "feedback wrong");
+    assert.equal(h.$("next-button").hidden, false);
+    const afterWrong = h.listButtons();
+    assert.equal(
+      afterWrong.find((button) => button.dataset.iso === wrongButton.dataset.iso).classList.contains("wrong"),
+      true,
+    );
+    assert.equal(
+      afterWrong.find((button) => button.dataset.iso === current.iso).classList.contains("correct"),
+      true,
+    );
+    h.click(h.$("next-button"));
+  }
+
+  assert.equal(h.$("screen-over").hidden, false);
+  assert.equal(h.$("over-score").textContent, 10);
+  assert.equal(h.$("over-highscore").textContent, 10);
+  assert.equal(h.$("over-streak").textContent, 1);
+  assert.equal(h.$("new-highscore").hidden, false);
+  assert.equal(JSON.parse(h.storage.get("flaggen-quiz")).highscore, 10);
+
+  h.click(h.$("again-button"));
+  assert.equal(h.$("screen-game").hidden, false);
+  assert.equal(h.$("score").textContent, 0);
+  assert.equal(h.$("lives").children.length, 3);
+});
+
+test("search and language switch work during the game", () => {
+  const h = createHarness();
+  h.click(h.$("start-button"));
+  const current = h.currentCountry();
+
+  h.click(h.langSwitch.children[1]);
+  assert.equal(h.listButtons().length, 197);
+  const englishName = h.listButtons().find((button) => button.dataset.iso === current.iso).textContent;
+  assert.equal(englishName, current.name.en);
+
+  h.$("search").value = "elfenbeinkuste";
+  h.$("search").dispatch("input", { target: h.$("search") });
+  // In English mode the German name still matches via the shared search index.
+  assert.equal(h.listButtons().length, 1);
+  assert.equal(h.listButtons()[0].dataset.iso, "CI");
+
+  h.$("search").value = "zzzz";
+  h.$("search").dispatch("input", { target: h.$("search") });
+  assert.equal(h.listButtons().length, 0);
+  assert.equal(h.$("country-list").children[0].textContent, "No country found.");
+});
+
+test("credits dialog lists all sources and highlights Oman", () => {
+  const h = createHarness();
+  h.click(h.$("credits-button"));
+  assert.equal(h.$("credits-dialog").open, true);
+  assert.equal(h.$("credits-list").children.length, 197);
+  const attributed = h.$("credits-list").children.filter((item) => item.classList.contains("attribution"));
+  assert.equal(attributed.length, 1);
+  assert.equal(attributed[0].children[0].textContent, "Oman");
+  assert.ok(h.$("oman-credit").children.length >= 4);
+  h.click(h.$("credits-close"));
+  assert.equal(h.$("credits-dialog").open, false);
+});
