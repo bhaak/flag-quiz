@@ -1,0 +1,108 @@
+# Flaggen-Quiz: Design
+
+## Ziel
+
+Ein Flaggen-Quiz als einzelne, offline lauffähige HTML-Datei. Der Spieler
+sieht eine Flagge und wählt das passende Land aus einer durchsuchbaren Liste.
+Das Spiel läuft endlos, bis drei Leben verbraucht sind.
+
+## Entscheidungen
+
+| Thema | Entscheidung |
+| --- | --- |
+| Plattform | Single-File HTML/JS, inline CSS und SVGs, keine Abhängigkeiten zur Laufzeit |
+| Modus | Solo, endlos, 3 Leben, Streak-Multiplikator, Highscore |
+| Antwortauswahl | Scrollbare Liste mit Suchfeld, gruppiert nach Kontinent, alphabetisch |
+| Inhalt | 197 Länder: 193 UN-Mitglieder, Vatikan, Palästina, Taiwan, Kosovo |
+| Flaggen | Eingebettete SVGs von Wikimedia Commons |
+| Sprachen | Deutsch und Englisch, umschaltbar |
+| Theme | Dark und Light, umschaltbar, Systemeinstellung als Standard |
+| Kontinente | Europa, Asien, Afrika, Nordamerika, Südamerika, Ozeanien (ohne Antarktis) |
+
+Transkontinentale Länder werden einmal zugeordnet: Russland zählt zu Europa,
+Türkei, Zypern und Kasachstan zu Asien, Ägypten zu Afrika. Die genaue Zuordnung
+steht im Datensatz.
+
+## Spielablauf
+
+1. **Start:** Titel, Highscore, Sprachumschalter, Theme-Umschalter, Start-Button.
+2. **Runde:** Flagge groß, darunter Suchfeld und Liste aller Länder.
+3. **Feedback:** Richtige Antwort grün. Falsche Antwort rot markiert, das
+   richtige Land wird grün gezeigt, ein Leben geht verloren.
+4. **Score:** 10 Punkte mal Multiplikator. Der Multiplikator steigt alle drei
+   richtigen Antworten (x1, x2, x3, ...).
+5. **Ende:** Bei 0 Leben zeigt der Game-Over-Bildschirm Score, beste Streak,
+   Highscore und Neustart.
+
+## Oberfläche
+
+- **Liste:** Klebende Kontinent-Überschriften, Länder alphabetisch in der
+  aktiven Sprache sortiert.
+- **Suche:** Ignoriert Groß- und Kleinschreibung sowie Akzente und Umlaute.
+  Findet Anzeigenamen in der aktiven Sprache, Aliase und Namen der anderen
+  Sprache, zum Beispiel findet „Germany" auch im deutschen Modus „Deutschland".
+- **Flaggen:** Dünner neutraler Rahmen, damit weiße Flaggen wie Japan oder
+  Polen auch im Light-Theme sichtbar bleiben.
+- **Sprache:** Alle UI-Texte über ein Wörterbuch. Wahl wird gespeichert.
+- **Theme:** Farben als CSS-Variablen, `data-theme` am `<html>`-Element.
+  Ohne gespeicherte Wahl gilt `prefers-color-scheme`.
+- **Credits:** Dialog mit Quellen und Lizenzen. Oman steht unter OGL-om 1.0
+  und braucht eine Attributionsangabe, alle anderen Flaggen sind Public Domain.
+
+## Datenmodell
+
+```js
+{
+  iso: "CH",
+  name: { de: "Schweiz", en: "Switzerland" },
+  aliases: { de: ["CH"], en: ["Swiss Confederation", "CH"] },
+  continent: "Europe",
+  svg: "<svg…</svg>",
+  license: "Public domain",
+  sourceUrl: "https://commons.wikimedia.org/wiki/File:…"
+}
+```
+
+Gespeichert in `localStorage`: `{ lang, theme, highscore }`. Der Highscore
+gilt sprach- und themeübergreifend.
+
+## Datenquelle und Verifikation
+
+Die Annahme, dass alle Länder brauchbare SVGs auf Wikimedia Commons haben und
+die Gesamtgröße handhabbar bleibt, wurde geprüft:
+
+- Wikidata-SPARQL liefert 197 souveräne Staaten mit Flaggenbild (P41), ohne
+  aufgelöste Staaten.
+- Alle 197 haben ein SVG auf Wikimedia Commons, keine fehlenden Dateien.
+- Gesamtgröße 2,82 MB, Durchschnitt 15 KB, größte Datei 274 KB (El Salvador).
+- Lizenzen: 196 Public Domain, eine OGL-om 1.0 (Oman, Attributionspflicht).
+- Wikidata-Labels werden nicht direkt übernommen. Namen werden manuell
+  kuratiert, zum Beispiel „Kingdom of Denmark" zu „Dänemark", „Naoero" zu
+  „Nauru".
+
+## Technik
+
+- `index.html` wird aus Quellen im Repository erzeugt: Daten, CSS, JS und
+  eingebettete SVGs landen inline in einer Datei.
+- `scripts/fetch_flags.py` holt Länderliste, SVG, Größe, Lizenz und Quell-URL
+  und schreibt `data/countries.json`.
+- `scripts/build.py` erzeugt aus `data/countries.json` und den Quellen in
+  `src/` die fertige `index.html`.
+- Keine Laufzeitabhängigkeiten, funktioniert per Doppelklick offline.
+
+## Umsetzungsschritte
+
+1. Design-Dokument anlegen und committen.
+2. Abrufskript schreiben, Daten holen, Namen kuratieren.
+3. Build-Skript und Oberfläche bauen: Start, Spiel, Game Over.
+4. Sprache DE/EN und Theme Dark/Light einbauen.
+5. Credits-Dialog mit Quellen und Lizenzen.
+6. Prüfen: alle 197 Länder vorhanden, Suche findet Aliase, Score-Logik,
+   Persistenz, offline lauffähig.
+
+## Offene Annahmen
+
+- **Unverified assumption:** Die SVG-Qualität der Wikimedia-Dateien ist für
+  alle Länder einheitlich genug für eine Quizdarstellung. Prüfung: alle
+  Flaggen in einem Raster rendern und stichprobenartig ansehen.
+- Die kuratierten Namen müssen einmal vollständig durchgelesen werden.
