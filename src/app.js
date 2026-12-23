@@ -1,0 +1,461 @@
+"use strict";
+
+(() => {
+  const STORAGE_KEY = "flaggen-quiz";
+
+  const STRINGS = {
+    de: {
+      title: "Flaggen-Quiz",
+      tagline: "Erkennst du die Flagge? Wähle das passende Land aus der Liste.",
+      start: "Spiel starten",
+      credits: "Credits",
+      highscore: "Highscore",
+      lives: "Leben",
+      score: "Punkte",
+      streak: "Serie",
+      multiplier: "Multiplikator",
+      searchPlaceholder: "Land suchen…",
+      searchLabel: "Land suchen",
+      next: "Weiter",
+      showResults: "Ergebnis anzeigen",
+      correct: "Richtig! +{points}",
+      wrong: "Falsch! Richtig ist: {name}",
+      gameOver: "Spiel vorbei",
+      newHighscore: "Neuer Highscore!",
+      bestStreak: "Beste Serie",
+      playAgain: "Nochmal spielen",
+      home: "Zur Startseite",
+      creditsIntro: "Die Flaggen stammen von Wikimedia Commons. 196 von 197 Flaggen sind gemeinfrei (Public Domain).",
+      omanPrefix: "Die Flagge des Oman steht unter der ",
+      omanLicense: "Open Government Licence – Oman 1.0",
+      omanMiddle: " und wurde von ",
+      omanSource: "Wikimedia Commons",
+      omanSuffix: " übernommen.",
+      sources: "Alle Quellen anzeigen ({count})",
+      close: "Schließen",
+      languageLabel: "Sprache",
+      themeLabel: "Design",
+      themeLight: "Hell",
+      themeDark: "Dunkel",
+      noResults: "Kein Land gefunden.",
+      flagAlt: "Flagge von {name}",
+      livesLabel: "Verbleibende Leben: {count}",
+      continents: {
+        Europe: "Europa",
+        Asia: "Asien",
+        Africa: "Afrika",
+        "North America": "Nordamerika",
+        "South America": "Südamerika",
+        Oceania: "Ozeanien",
+      },
+    },
+    en: {
+      title: "Flag Quiz",
+      tagline: "Do you recognize the flag? Pick the matching country from the list.",
+      start: "Start game",
+      credits: "Credits",
+      highscore: "High score",
+      lives: "Lives",
+      score: "Score",
+      streak: "Streak",
+      multiplier: "Multiplier",
+      searchPlaceholder: "Search country…",
+      searchLabel: "Search country",
+      next: "Next",
+      showResults: "Show results",
+      correct: "Correct! +{points}",
+      wrong: "Wrong! The correct answer is: {name}",
+      gameOver: "Game over",
+      newHighscore: "New high score!",
+      bestStreak: "Best streak",
+      playAgain: "Play again",
+      home: "Back to home",
+      creditsIntro: "The flags are from Wikimedia Commons. 196 of 197 flags are public domain.",
+      omanPrefix: "The flag of Oman is licensed under the ",
+      omanLicense: "Open Government Licence – Oman 1.0",
+      omanMiddle: " and was taken from ",
+      omanSource: "Wikimedia Commons",
+      omanSuffix: ".",
+      sources: "Show all sources ({count})",
+      close: "Close",
+      languageLabel: "Language",
+      themeLabel: "Theme",
+      themeLight: "Light",
+      themeDark: "Dark",
+      noResults: "No country found.",
+      flagAlt: "Flag of {name}",
+      livesLabel: "Lives remaining: {count}",
+      continents: {
+        Europe: "Europe",
+        Asia: "Asia",
+        Africa: "Africa",
+        "North America": "North America",
+        "South America": "South America",
+        Oceania: "Oceania",
+      },
+    },
+  };
+
+  const $ = (id) => document.getElementById(id);
+
+  const brand = $("brand");
+  const langSwitch = $("lang-switch");
+  const themeSwitch = $("theme-switch");
+  const startHighscore = $("start-highscore");
+  const startHighscoreValue = $("start-highscore-value");
+  const startButton = $("start-button");
+  const creditsButton = $("credits-button");
+  const livesEl = $("lives");
+  const scoreEl = $("score");
+  const streakEl = $("streak");
+  const multiplierEl = $("multiplier");
+  const flagImg = $("flag");
+  const feedbackEl = $("feedback");
+  const search = $("search");
+  const countryList = $("country-list");
+  const nextButton = $("next-button");
+  const newHighscoreEl = $("new-highscore");
+  const overScore = $("over-score");
+  const overStreak = $("over-streak");
+  const overHighscore = $("over-highscore");
+  const againButton = $("again-button");
+  const homeButton = $("home-button");
+  const creditsDialog = $("credits-dialog");
+  const creditsClose = $("credits-close");
+  const creditsIntro = $("credits-intro");
+  const omanCredit = $("oman-credit");
+  const sourcesSummary = $("sources-summary");
+  const creditsList = $("credits-list");
+
+  let settings = loadSettings();
+  let game = null;
+  let query = "";
+  let timer = null;
+  let flagUrl = null;
+  let currentScreen = "start";
+
+  function loadSettings() {
+    let stored = {};
+    try {
+      stored = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}") || {};
+    } catch (error) {
+      stored = {};
+    }
+    const prefersDark = typeof matchMedia === "function"
+      && matchMedia("(prefers-color-scheme: dark)").matches;
+    const browserLang = (navigator.language || "en").toLowerCase().startsWith("de") ? "de" : "en";
+    return {
+      lang: stored.lang === "de" || stored.lang === "en" ? stored.lang : browserLang,
+      theme: stored.theme === "light" || stored.theme === "dark"
+        ? stored.theme
+        : (prefersDark ? "dark" : "light"),
+      highscore: Number.isFinite(stored.highscore) && stored.highscore > 0
+        ? Math.floor(stored.highscore)
+        : 0,
+    };
+  }
+
+  function saveSettings() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(settings));
+    } catch (error) {
+      // Storage can be unavailable, the game still works without persistence.
+    }
+  }
+
+  function t(key, vars) {
+    let value = STRINGS[settings.lang][key];
+    if (value === undefined) value = STRINGS.en[key] !== undefined ? STRINGS.en[key] : key;
+    if (vars) {
+      for (const [name, replacement] of Object.entries(vars)) {
+        value = value.replace("{" + name + "}", String(replacement));
+      }
+    }
+    return value;
+  }
+
+  function applyTheme() {
+    document.documentElement.dataset.theme = settings.theme;
+    for (const button of themeSwitch.querySelectorAll("button")) {
+      button.setAttribute("aria-pressed", String(button.dataset.theme === settings.theme));
+    }
+  }
+
+  function applyLanguage() {
+    document.documentElement.lang = settings.lang;
+    document.title = t("title");
+    brand.textContent = t("title");
+    for (const element of document.querySelectorAll("[data-i18n]")) {
+      element.textContent = t(element.dataset.i18n);
+    }
+    langSwitch.setAttribute("aria-label", t("languageLabel"));
+    themeSwitch.setAttribute("aria-label", t("themeLabel"));
+    for (const button of langSwitch.querySelectorAll("button")) {
+      button.setAttribute("aria-pressed", String(button.dataset.lang === settings.lang));
+    }
+    search.setAttribute("placeholder", t("searchPlaceholder"));
+    search.setAttribute("aria-label", t("searchLabel"));
+    creditsClose.setAttribute("aria-label", t("close"));
+
+    if (game) {
+      flagImg.alt = t("flagAlt", { name: game.current.name[settings.lang] });
+      if (currentScreen === "game") {
+        renderHud();
+        renderFeedback();
+        renderList();
+      }
+      if (game.answered) {
+        nextButton.textContent = !game.answered.correct && Logic.isGameOver(game)
+          ? t("showResults")
+          : t("next");
+      }
+    }
+    if (creditsDialog.open) renderCredits();
+  }
+
+  function showScreen(name) {
+    currentScreen = name;
+    for (const section of document.querySelectorAll(".screen")) {
+      section.hidden = section.id !== "screen-" + name;
+    }
+    if (name === "start") renderStart();
+  }
+
+  function renderStart() {
+    const hasHighscore = settings.highscore > 0;
+    startHighscore.hidden = !hasHighscore;
+    startHighscoreValue.textContent = settings.highscore;
+  }
+
+  function showFlag(country) {
+    if (flagUrl) URL.revokeObjectURL(flagUrl);
+    flagUrl = URL.createObjectURL(new Blob([country.svg], { type: "image/svg+xml" }));
+    flagImg.src = flagUrl;
+  }
+
+  function clearFlag() {
+    if (flagUrl) {
+      URL.revokeObjectURL(flagUrl);
+      flagUrl = null;
+    }
+    flagImg.removeAttribute("src");
+  }
+
+  function renderHud() {
+    scoreEl.textContent = game.score;
+    streakEl.textContent = game.streak;
+    multiplierEl.textContent = "×" + Logic.multiplierFor(game.streak);
+    livesEl.replaceChildren();
+    for (let i = 0; i < Logic.MAX_LIVES; i++) {
+      const heart = document.createElement("span");
+      heart.className = i < game.lives ? "heart" : "heart lost";
+      heart.textContent = "♥";
+      heart.setAttribute("aria-hidden", "true");
+      livesEl.append(heart);
+    }
+    livesEl.setAttribute("aria-label", t("livesLabel", { count: game.lives }));
+  }
+
+  function renderFeedback() {
+    if (!game || !game.answered) {
+      feedbackEl.textContent = "";
+      feedbackEl.className = "feedback";
+      return;
+    }
+    if (game.answered.correct) {
+      feedbackEl.textContent = t("correct", { points: game.answered.points });
+      feedbackEl.className = "feedback correct";
+    } else {
+      feedbackEl.textContent = t("wrong", { name: game.current.name[settings.lang] });
+      feedbackEl.className = "feedback wrong";
+    }
+  }
+
+  function renderList() {
+    if (!game) return;
+    const countries = Logic.filterCountries(COUNTRIES, query, settings.lang);
+    const groups = Logic.groupByContinent(countries);
+    countryList.replaceChildren();
+    if (!groups.length) {
+      const empty = document.createElement("p");
+      empty.className = "empty";
+      empty.textContent = t("noResults");
+      countryList.append(empty);
+      return;
+    }
+    const answered = game.answered;
+    for (const group of groups) {
+      const header = document.createElement("h2");
+      header.className = "continent";
+      header.textContent = STRINGS[settings.lang].continents[group.continent];
+      countryList.append(header);
+      for (const country of group.countries) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "country";
+        button.textContent = country.name[settings.lang];
+        button.dataset.iso = country.iso;
+        if (answered) {
+          button.disabled = true;
+          if (country.iso === answered.correctIso) {
+            button.classList.add("correct");
+          } else if (country.iso === answered.iso) {
+            button.classList.add("wrong");
+          }
+        }
+        countryList.append(button);
+      }
+    }
+  }
+
+  function renderRound() {
+    query = "";
+    search.value = "";
+    search.disabled = false;
+    nextButton.hidden = true;
+    nextButton.textContent = t("next");
+    flagImg.alt = t("flagAlt", { name: game.current.name[settings.lang] });
+    showFlag(game.current);
+    renderHud();
+    renderFeedback();
+    renderList();
+    if (typeof matchMedia === "function" && matchMedia("(pointer: fine)").matches) {
+      search.focus({ preventScroll: true });
+    }
+  }
+
+  function startGame() {
+    clearTimeout(timer);
+    game = Logic.createGame(COUNTRIES);
+    showScreen("game");
+    renderRound();
+  }
+
+  function chooseCountry(iso) {
+    if (!game || game.answered) return;
+    const result = Logic.answer(game, iso);
+    if (!result) return;
+    query = "";
+    search.value = "";
+    search.disabled = true;
+    renderHud();
+    renderFeedback();
+    renderList();
+    if (result.correct) {
+      timer = setTimeout(advanceRound, 750);
+    } else {
+      nextButton.textContent = Logic.isGameOver(game) ? t("showResults") : t("next");
+      nextButton.hidden = false;
+      nextButton.focus();
+    }
+  }
+
+  function advanceRound() {
+    clearTimeout(timer);
+    if (!game) return;
+    if (Logic.isGameOver(game)) {
+      finishGame();
+      return;
+    }
+    Logic.advance(game);
+    renderRound();
+  }
+
+  function finishGame() {
+    const isNewHighscore = game.score > settings.highscore;
+    if (isNewHighscore) {
+      settings.highscore = game.score;
+      saveSettings();
+    }
+    overScore.textContent = game.score;
+    overStreak.textContent = game.bestStreak;
+    overHighscore.textContent = settings.highscore;
+    newHighscoreEl.hidden = !isNewHighscore;
+    clearFlag();
+    showScreen("over");
+  }
+
+  function renderCredits() {
+    creditsIntro.textContent = t("creditsIntro");
+    sourcesSummary.textContent = t("sources", { count: COUNTRIES.length });
+    omanCredit.replaceChildren();
+    const oman = COUNTRIES.find((country) => country.attributionRequired);
+    if (oman) {
+      omanCredit.append(document.createTextNode(t("omanPrefix")));
+      const license = document.createElement("strong");
+      license.textContent = t("omanLicense");
+      omanCredit.append(license);
+      omanCredit.append(document.createTextNode(t("omanMiddle")));
+      const link = document.createElement("a");
+      link.href = oman.sourceUrl;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.textContent = t("omanSource");
+      omanCredit.append(link);
+      omanCredit.append(document.createTextNode(t("omanSuffix")));
+    }
+    creditsList.replaceChildren();
+    const sorted = COUNTRIES.slice().sort((a, b) =>
+      a.name[settings.lang].localeCompare(b.name[settings.lang], settings.lang)
+    );
+    for (const country of sorted) {
+      const item = document.createElement("li");
+      const link = document.createElement("a");
+      link.href = country.sourceUrl;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.textContent = country.name[settings.lang];
+      item.append(link);
+      item.append(document.createTextNode(" · " + country.license));
+      if (country.attributionRequired) item.classList.add("attribution");
+      creditsList.append(item);
+    }
+  }
+
+  function openCredits() {
+    renderCredits();
+    if (typeof creditsDialog.showModal === "function") {
+      if (!creditsDialog.open) creditsDialog.showModal();
+    } else {
+      creditsDialog.setAttribute("open", "");
+    }
+  }
+
+  langSwitch.addEventListener("click", (event) => {
+    const button = event.target.closest("button[data-lang]");
+    if (!button) return;
+    settings.lang = button.dataset.lang;
+    saveSettings();
+    applyLanguage();
+  });
+
+  themeSwitch.addEventListener("click", (event) => {
+    const button = event.target.closest("button[data-theme]");
+    if (!button) return;
+    settings.theme = button.dataset.theme;
+    saveSettings();
+    applyTheme();
+  });
+
+  startButton.addEventListener("click", startGame);
+  againButton.addEventListener("click", startGame);
+  homeButton.addEventListener("click", () => showScreen("start"));
+  creditsButton.addEventListener("click", openCredits);
+  creditsClose.addEventListener("click", () => creditsDialog.close());
+  creditsDialog.addEventListener("click", (event) => {
+    if (event.target === creditsDialog) creditsDialog.close();
+  });
+  nextButton.addEventListener("click", advanceRound);
+  search.addEventListener("input", () => {
+    query = search.value;
+    renderList();
+  });
+  countryList.addEventListener("click", (event) => {
+    const button = event.target.closest("button.country");
+    if (button && !button.disabled) chooseCountry(button.dataset.iso);
+  });
+
+  applyTheme();
+  applyLanguage();
+  showScreen("start");
+})();
