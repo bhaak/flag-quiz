@@ -328,6 +328,16 @@ a:focus-visible {
   gap: 16px;
 }
 
+.flag-frame.color-reveal {
+  flex-direction: row-reverse;
+  flex-wrap: wrap;
+  gap: 18px;
+}
+
+.flag-frame.color-reveal .color-view {
+  --color-size: clamp(120px, 22vh, 170px);
+}
+
 .color-view.debug {
   flex-wrap: wrap;
   gap: 18px;

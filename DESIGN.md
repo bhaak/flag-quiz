@@ -84,6 +84,7 @@ frühere Wert `highscore` wird beim Laden in `flag:all` übernommen.
   die zusammen 100 % ergeben.
 - Darstellung umschaltbar: Kuchendiagramm oder 10×10-Quadratraster (jedes Feld
   entspricht 1 %, Restverteilung nach größtem Rest).
+- Nach der Antwort wird die Flagge rechts neben der Farbdarstellung eingeblendet.
 - Embleme und Verläufe sind enthalten, sofern ihre Farbflächen die 1-%-Schwelle
   erreichen; Verläufe kommen nur in Emblemen vor (Ecuador, Guatemala, Mexiko,
   Nicaragua).

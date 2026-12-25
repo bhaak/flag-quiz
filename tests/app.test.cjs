@@ -528,6 +528,26 @@ test("color mode renders a pie chart instead of the flag", () => {
   assert.equal(h.colorView.getAttribute("aria-label"), "Flag colors");
 });
 
+test("color mode reveals the flag on the right after an answer", () => {
+  const h = createHarness();
+  h.click(h.modeSwitch.children[1]);
+  h.click(h.$("start-button"));
+  assert.equal(h.$("flag").hidden, true);
+  assert.equal(h.$("flag-frame").classList.contains("color-reveal"), false);
+
+  h.click(h.listButtons()[0]);
+  assert.equal(h.$("flag").hidden, false);
+  assert.equal(h.$("flag-frame").classList.contains("color-reveal"), true);
+
+  if (h.$("next-button").hidden) {
+    h.runPendingTimers();
+  } else {
+    h.click(h.$("next-button"));
+  }
+  assert.equal(h.$("flag").hidden, true);
+  assert.equal(h.$("flag-frame").classList.contains("color-reveal"), false);
+});
+
 test("color mode renders a 10x10 square grid", () => {
   const h = createHarness();
   h.click(h.modeSwitch.children[1]);

@@ -464,6 +464,20 @@
     }
   }
 
+  function renderColorReveal() {
+    if (DEBUG || gameMode !== "color") return;
+    if (game && game.answered) {
+      flagFrame.classList.add("color-reveal");
+      flagImg.hidden = false;
+      flagImg.alt = t("flagAlt");
+      showFlag(game.current);
+    } else {
+      flagFrame.classList.remove("color-reveal");
+      flagImg.hidden = true;
+      clearFlag();
+    }
+  }
+
   function renderRound() {
     query = "";
     search.value = "";
@@ -473,18 +487,19 @@
     flagImg.alt = t("flagAlt");
     if (DEBUG) {
       flagFrame.classList.add("debug");
+      flagFrame.classList.remove("color-reveal");
       flagImg.hidden = false;
       showFlag(game.current);
       colorView.hidden = false;
       renderColorView(game.current);
     } else if (gameMode === "color") {
       flagFrame.classList.remove("debug");
-      flagImg.hidden = true;
-      clearFlag();
       colorView.hidden = false;
       renderColorView(game.current);
+      renderColorReveal();
     } else {
       flagFrame.classList.remove("debug");
+      flagFrame.classList.remove("color-reveal");
       colorView.hidden = true;
       colorView.replaceChildren();
       flagImg.hidden = false;
@@ -515,6 +530,7 @@
     query = "";
     search.value = "";
     search.disabled = true;
+    renderColorReveal();
     renderHud();
     renderFeedback();
     renderList();
@@ -553,6 +569,7 @@
     colorView.replaceChildren();
     colorView.hidden = true;
     flagFrame.classList.remove("debug");
+    flagFrame.classList.remove("color-reveal");
     showScreen("over");
   }
 
