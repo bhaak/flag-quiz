@@ -100,6 +100,25 @@ die Gesamtgröße handhabbar bleibt, wurde geprüft:
 6. Prüfen: alle 197 Länder vorhanden, Suche findet Aliase, Score-Logik,
    Persistenz, offline lauffähig.
 
+## Geplante Erweiterungen
+
+### Regions-Modus
+- Vor Spielstart beliebige Kombination der sechs Kontinente wählen.
+- Flaggen und Länderliste enthalten nur Länder der gewählten Kontinente.
+- Highscore wird pro Modus und Regionsauswahl getrennt gespeichert.
+- Regeln (3 Leben, Multiplikator) bleiben unverändert.
+
+### Farben-Modus
+- Statt der Flagge werden nur die Flaggenfarben mit ihren Flächenanteilen
+  gezeigt.
+- Zwei umschaltbare Untermodi: Kuchendiagramm und Quadrate.
+- Flächenanteile werden zur Build-Zeit aus den gerenderten SVG-Pixeln ermittelt
+  und im Datensatz gespeichert. Keine Laufzeitabhängigkeit.
+- Farben werden quantisiert; Embleme und Verläufe erzeugen viele Farbtöne und
+  brauchen eine feste Reduktionsregel. Verläufe kommen nur in Emblemen vor
+  (Ecuador, Guatemala, Mexiko, Nicaragua), die Flaggenflächen sind einfarbig.
+- Antwortauswahl bleibt die durchsuchbare Länderliste.
+
 ## Offene Annahmen
 
 - **Unverified assumption:** Die SVG-Qualität der Wikimedia-Dateien ist für
