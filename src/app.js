@@ -343,7 +343,7 @@
     search.disabled = false;
     nextButton.hidden = true;
     nextButton.textContent = t("next");
-    flagImg.alt = t("flagAlt", { name: game.current.name[settings.lang] });
+    flagImg.alt = t("flagAlt");
     showFlag(game.current);
     renderHud();
     renderFeedback();
