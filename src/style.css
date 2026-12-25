@@ -344,6 +344,31 @@ a:focus-visible {
   --color-size: clamp(100px, 18vh, 140px);
 }
 
+.debug-values {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px 12px;
+  width: 100%;
+  color: var(--text);
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.debug-value {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.debug-swatch {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border: 1px solid var(--border);
+  border-radius: 2px;
+}
+
 .color-view svg {
   display: block;
   width: var(--color-size);

@@ -418,12 +418,21 @@
     return `<svg class="color-squares" viewBox="0 0 100 100" aria-hidden="true">${rects.join("")}<path d="${lines}" fill="none" stroke="currentColor" stroke-width="0.5"/><rect x="0.25" y="0.25" width="99.5" height="99.5" fill="none" stroke="currentColor" stroke-width="0.5"/></svg>`;
   }
 
+  function debugValues(colors) {
+    const items = colors.map((color) => {
+      const value = (color.share * 100).toFixed(1);
+      const percent = settings.lang === "de" ? value.replace(".", ",") : value;
+      return `<span class="debug-value"><span class="debug-swatch" style="background-color:${color.hex}"></span>${percent} %</span>`;
+    }).join("");
+    return `<div class="debug-values">${items}</div>`;
+  }
+
   function renderColorView(country) {
     colorView.setAttribute("aria-label", t("colorAlt"));
     const colors = Array.isArray(country.colors) ? country.colors : [];
     if (DEBUG) {
       colorView.classList.add("debug");
-      colorView.innerHTML = pieChart(colors) + squareGrid(colors);
+      colorView.innerHTML = pieChart(colors) + squareGrid(colors) + debugValues(colors);
       return;
     }
     colorView.classList.remove("debug");

@@ -521,6 +521,7 @@ test("color mode renders a pie chart instead of the flag", () => {
   assert.equal(h.colorView.hidden, false);
   assert.match(h.colorView.innerHTML, /<svg/);
   assert.match(h.colorView.innerHTML, /<path|<circle/);
+  assert.ok(!h.colorView.innerHTML.includes("debug-values"));
   assert.equal(h.colorView.getAttribute("aria-label"), "Farben der Flagge");
   assert.equal(h.listButtons().length, 197);
 
@@ -590,6 +591,9 @@ test("debug mode shows flag, pie and squares without saving highscore", () => {
   assert.equal(h.colorView.hidden, false);
   assert.match(h.colorView.innerHTML, /<svg/);
   assert.match(h.colorView.innerHTML, /color-squares/);
+  assert.match(h.colorView.innerHTML, /debug-values/);
+  assert.ok((h.colorView.innerHTML.match(/class="debug-value"/g) || []).length >= 2);
+  assert.match(h.colorView.innerHTML, /\d+[,.]\d %/);
   assert.equal(h.$("flag-frame").classList.contains("debug"), true);
 
   const current = h.currentCountry();
