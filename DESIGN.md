@@ -79,6 +79,11 @@ die Gesamtgröße handhabbar bleibt, wurde geprüft:
 - Wikidata-Labels werden nicht direkt übernommen. Namen werden manuell
   kuratiert, zum Beispiel „Kingdom of Denmark" zu „Dänemark", „Naoero" zu
   „Nauru".
+- SVG-Qualität geprüft: Alle 197 Flaggen wurden mit librsvg gerendert und in
+  Kontaktbögen gesichtet. Keine fehlenden, leeren oder unbrauchbaren
+  Darstellungen. Besonderheiten: Nepal ist nicht rechteckig, Schweiz und
+  Vatikan sind quadratisch, Katar ist mit 4,17:1 sehr breit. Die App erhält
+  das Seitenverhältnis über `viewBox` bzw. `width`/`height`.
 
 ## Technik
 
@@ -121,7 +126,4 @@ die Gesamtgröße handhabbar bleibt, wurde geprüft:
 
 ## Offene Annahmen
 
-- **Unverified assumption:** Die SVG-Qualität der Wikimedia-Dateien ist für
-  alle Länder einheitlich genug für eine Quizdarstellung. Prüfung: alle
-  Flaggen in einem Raster rendern und stichprobenartig ansehen.
 - Die kuratierten Namen müssen einmal vollständig durchgelesen werden.
