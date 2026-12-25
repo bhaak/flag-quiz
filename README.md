@@ -29,7 +29,7 @@ Internetverbindung nötig.
 # Daten von Wikidata und Wikimedia Commons neu holen
 python3 scripts/fetch_flags.py
 
-# Farbanteile für den Farben-Modus berechnen (librsvg + Pillow nötig)
+# Farbanteile für den Farben-Modus berechnen (librsvg, Pillow, NumPy nötig)
 python3 scripts/compute_colors.py
 
 # Einzelne index.html aus src/ und data/countries.json bauen

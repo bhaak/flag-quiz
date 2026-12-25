@@ -27,7 +27,7 @@ test("every country has quantized color shares", () => {
     for (const color of country.colors) {
       assert.match(color.hex, /^#[0-9a-f]{6}$/, `${country.iso} color hex`);
       assert.ok(color.share > 0 && color.share <= 1, `${country.iso} color share`);
-      assert.ok(color.share >= 0.01, `${country.iso} color below threshold`);
+      assert.ok(color.share >= 0.001, `${country.iso} color below threshold`);
       sum += color.share;
     }
     assert.ok(Math.abs(sum - 1) < 1e-6, `${country.iso} shares sum to 1`);

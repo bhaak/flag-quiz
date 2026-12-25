@@ -3,14 +3,17 @@
 
     python3 scripts/compute_colors.py
 
-Requires librsvg via GdkPixbuf (python3-gi) and Pillow. Only needed when the
-dataset is regenerated; build.py and the app have no runtime dependency on it.
+Requires librsvg via GdkPixbuf (python3-gi), Pillow and NumPy. Only needed
+when the dataset is regenerated; build.py and the app have no runtime
+dependency on it.
 
 Algorithm:
 - Rasterize each SVG at 1000 px width and ignore transparent pixels.
+- Ignore anti-aliasing edge pixels (pixels next to a different color within
+  channel difference 32), so blended edge colors do not count as flag colors.
 - Cluster exact pixel colors greedily, merging colors within RGB distance 48
   into the nearest existing cluster (weighted average).
-- Clusters below 1 % of the opaque area are folded into the nearest major
+- Clusters below 0.1 % of the opaque area are folded into the nearest major
   cluster, so the remaining shares sum to 100 %.
 - Store each major color as its most frequent exact pixel color plus share.
 """
@@ -24,13 +27,15 @@ import gi
 
 gi.require_version("GdkPixbuf", "2.0")
 from gi.repository import GdkPixbuf  # noqa: E402
+import numpy as np  # noqa: E402
 from PIL import Image  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 DATA = ROOT / "data" / "countries.json"
 WIDTH = 1000
+EDGE_DIFF = 32
 MERGE_DISTANCE = 48.0
-MIN_SHARE = 0.01
+MIN_SHARE = 0.001
 
 
 def distance(a, b):
@@ -51,13 +56,30 @@ def render(svg, tmp):
 
 
 def count_colors(image):
-    counts = {}
-    for r, g, b, a in image.getdata():
-        if a < 128:
-            continue
-        key = (r, g, b)
-        counts[key] = counts.get(key, 0) + 1
-    return counts
+    arr = np.asarray(image.convert("RGBA"), dtype=np.int16)
+    rgb = arr[:, :, :3]
+    valid = arr[:, :, 3] >= 128
+    height, width = valid.shape
+    padded_rgb = np.pad(rgb, ((1, 1), (1, 1), (0, 0)), mode="edge")
+    padded_valid = np.pad(valid, ((1, 1), (1, 1)), mode="constant", constant_values=False)
+    edge = np.zeros(valid.shape, dtype=bool)
+    for dy in (-1, 0, 1):
+        for dx in (-1, 0, 1):
+            if dx == 0 and dy == 0:
+                continue
+            neighbor_rgb = padded_rgb[1 + dy:1 + dy + height, 1 + dx:1 + dx + width]
+            neighbor_valid = padded_valid[1 + dy:1 + dy + height, 1 + dx:1 + dx + width]
+            diff = np.abs(rgb - neighbor_rgb).max(axis=2)
+            edge |= valid & (~neighbor_valid | (diff > EDGE_DIFF))
+    keep = valid & ~edge
+    if not keep.any():
+        keep = valid
+    pixels = rgb[keep]
+    unique, counts = np.unique(pixels, axis=0, return_counts=True)
+    return {
+        (int(color[0]), int(color[1]), int(color[2])): int(count)
+        for color, count in zip(unique, counts)
+    }
 
 
 def quantize(counts):

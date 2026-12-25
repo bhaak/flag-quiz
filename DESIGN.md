@@ -77,15 +77,15 @@ frühere Wert `highscore` wird beim Laden in `flag:all` übernommen.
 ## Farben-Modus
 
 - Die Farbflächen werden zur Build-Zeit aus den gerenderten SVG-Pixeln
-  ermittelt (`scripts/compute_colors.py`, 1000 px Breite, transparente Pixel
-  ignoriert).
-- Ähnliche Farben werden zusammengefasst; Cluster unter 1 % der Fläche gehen
+  ermittelt (`scripts/compute_colors.py`, 1000 px Breite, transparente und
+  Anti-Aliasing-Randpixel ignoriert).
+- Ähnliche Farben werden zusammengefasst; Cluster unter 0,1 % der Fläche gehen
   in die nächste Hauptfarbe ein. Übrig bleiben die Hauptfarben mit Anteilen,
   die zusammen 100 % ergeben.
 - Darstellung umschaltbar: Kuchendiagramm oder 10×10-Quadratraster (jedes Feld
   entspricht 1 %, Restverteilung nach größtem Rest).
 - Nach der Antwort wird die Flagge rechts neben der Farbdarstellung eingeblendet.
-- Embleme und Verläufe sind enthalten, sofern ihre Farbflächen die 1-%-Schwelle
+- Embleme und Verläufe sind enthalten, sofern ihre Farbflächen die 0,1-%-Schwelle
   erreichen; Verläufe kommen nur in Emblemen vor (Ecuador, Guatemala, Mexiko,
   Nicaragua).
 
@@ -115,7 +115,7 @@ die Gesamtgröße handhabbar bleibt, wurde geprüft:
 - `scripts/fetch_flags.py` holt Länderliste, SVG, Größe, Lizenz und Quell-URL
   und schreibt `data/countries.json`.
 - `scripts/compute_colors.py` ergänzt quantisierte Farbanteile in
-  `data/countries.json` (benötigt librsvg via GdkPixbuf und Pillow).
+  `data/countries.json` (benötigt librsvg via GdkPixbuf, Pillow und NumPy).
 - `scripts/build.py` erzeugt aus `data/countries.json` und den Quellen in
   `src/` die fertige `index.html`.
 - Keine Laufzeitabhängigkeiten, funktioniert per Doppelklick offline.
