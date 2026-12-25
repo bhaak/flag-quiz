@@ -26,7 +26,7 @@ python3 scripts/fetch_flags.py
 python3 scripts/build.py
 
 # Tests ausführen
-node --test tests/
+node --test tests/*.test.cjs
 ```
 
 ## Struktur
