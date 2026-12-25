@@ -20,6 +20,8 @@ Internetverbindung nötig.
   wird pro Modus und Auswahl getrennt geführt.
 - Modus, Darstellung, Regionen, Highscore, Sprache und Theme werden im
   `localStorage` gespeichert.
+- Debug-Ansicht: `index.html?debug=1` öffnen. Im Spiel werden Flagge, Kuchen
+  und Quadrate gleichzeitig angezeigt; der Highscore wird nicht gespeichert.
 
 ## Entwicklung
 

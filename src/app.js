@@ -2,6 +2,8 @@
 
 (() => {
   const STORAGE_KEY = "flaggen-quiz";
+  const DEBUG = typeof location !== "undefined"
+    && /(?:^|[?&#])debug(?:=(?:1|true|on))?(?:&|$)/.test(location.search + location.hash);
 
   const STRINGS = {
     de: {
@@ -122,6 +124,7 @@
   const colorStyleSwitch = $("color-style-switch");
   const colorStylePicker = $("color-style-picker");
   const colorView = $("color-view");
+  const flagFrame = $("flag-frame");
   const startHighscore = $("start-highscore");
   const startHighscoreValue = $("start-highscore-value");
   const startButton = $("start-button");
@@ -383,6 +386,12 @@
   function renderColorView(country) {
     colorView.setAttribute("aria-label", t("colorAlt"));
     const colors = Array.isArray(country.colors) ? country.colors : [];
+    if (DEBUG) {
+      colorView.classList.add("debug");
+      colorView.innerHTML = pieChart(colors) + squareGrid(colors);
+      return;
+    }
+    colorView.classList.remove("debug");
     colorView.innerHTML = settings.colorStyle === "squares"
       ? squareGrid(colors)
       : pieChart(colors);
@@ -462,12 +471,20 @@
     nextButton.hidden = true;
     nextButton.textContent = t("next");
     flagImg.alt = t("flagAlt");
-    if (gameMode === "color") {
+    if (DEBUG) {
+      flagFrame.classList.add("debug");
+      flagImg.hidden = false;
+      showFlag(game.current);
+      colorView.hidden = false;
+      renderColorView(game.current);
+    } else if (gameMode === "color") {
+      flagFrame.classList.remove("debug");
       flagImg.hidden = true;
       clearFlag();
       colorView.hidden = false;
       renderColorView(game.current);
     } else {
+      flagFrame.classList.remove("debug");
       colorView.hidden = true;
       colorView.replaceChildren();
       flagImg.hidden = false;
@@ -523,18 +540,19 @@
 
   function finishGame() {
     const previous = settings.highscores[gameHighscoreKey] || 0;
-    const isNewHighscore = game.score > previous;
+    const isNewHighscore = !DEBUG && game.score > previous;
     if (isNewHighscore) {
       settings.highscores[gameHighscoreKey] = game.score;
       saveSettings();
     }
     overScore.textContent = game.score;
     overStreak.textContent = game.bestStreak;
-    overHighscore.textContent = settings.highscores[gameHighscoreKey] || 0;
+    overHighscore.textContent = DEBUG ? previous : (settings.highscores[gameHighscoreKey] || 0);
     newHighscoreEl.hidden = !isNewHighscore;
     clearFlag();
     colorView.replaceChildren();
     colorView.hidden = true;
+    flagFrame.classList.remove("debug");
     showScreen("over");
   }
 

@@ -141,7 +141,7 @@ class FakeElement {
   }
 }
 
-function createHarness(initialStorage = {}) {
+function createHarness(initialStorage = {}, search = "") {
   const all = [];
   const byId = new Map();
   const storage = new Map(Object.entries(initialStorage));
@@ -224,6 +224,7 @@ function createHarness(initialStorage = {}) {
   el("strong", "score");
   el("strong", "streak");
   el("strong", "multiplier");
+  el("div", "flag-frame");
   el("img", "flag");
   const colorView = el("div", "color-view", { hidden: true });
   el("div", "feedback");
@@ -246,6 +247,7 @@ function createHarness(initialStorage = {}) {
   const context = {
     console,
     document,
+    location: { search, hash: "" },
     navigator: { language: "de-CH" },
     localStorage: {
       getItem: (key) => (storage.has(key) ? storage.get(key) : null),
@@ -557,6 +559,33 @@ test("stored settings restore language, theme, mode, style, regions and highscor
   assert.deepEqual(pressed, ["Europe", "Asia"]);
   assert.equal(h.$("start-highscore").hidden, false);
   assert.equal(h.$("start-highscore-value").textContent, 50);
+});
+
+test("debug mode shows flag, pie and squares without saving highscore", () => {
+  const h = createHarness({}, "?debug=1");
+  h.click(h.$("start-button"));
+  assert.equal(h.$("flag").hidden, false);
+  assert.equal(h.colorView.hidden, false);
+  assert.match(h.colorView.innerHTML, /<svg/);
+  assert.match(h.colorView.innerHTML, /color-squares/);
+  assert.equal(h.$("flag-frame").classList.contains("debug"), true);
+
+  const current = h.currentCountry();
+  h.click(h.listButtons().find((button) => button.dataset.iso === current.iso));
+  h.runPendingTimers();
+  assert.equal(h.$("score").textContent, 10);
+
+  for (let i = 0; i < 3; i++) {
+    const target = h.currentCountry();
+    const wrongButton = h.listButtons().find((button) => button.dataset.iso !== target.iso);
+    h.click(wrongButton);
+    h.click(h.$("next-button"));
+  }
+
+  assert.equal(h.$("screen-over").hidden, false);
+  assert.equal(h.$("over-highscore").textContent, 0);
+  assert.equal(h.$("new-highscore").hidden, true);
+  assert.equal(h.storage.get("flaggen-quiz"), undefined);
 });
 
 test("legacy highscore migrates to the all-regions key", () => {
