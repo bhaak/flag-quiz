@@ -331,6 +331,7 @@ test("full round flow: search, correct answer, wrong answer, game over", () => {
 
   // Correct answer.
   const first = h.currentCountry();
+  assert.equal(h.$("flag").alt, "Zu erratende Flagge");
   const correctButton = h.listButtons().find((button) => button.dataset.iso === first.iso);
   h.click(correctButton);
   assert.equal(h.$("score").textContent, 10);
@@ -383,6 +384,7 @@ test("search and language switch work during the game", () => {
   const current = h.currentCountry();
 
   h.click(h.langSwitch.children[1]);
+  assert.equal(h.$("flag").alt, "Flag to guess");
   assert.equal(h.listButtons().length, 197);
   const englishName = h.listButtons().find((button) => button.dataset.iso === current.iso).textContent;
   assert.equal(englishName, current.name.en);

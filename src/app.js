@@ -38,7 +38,7 @@
       themeLight: "Hell",
       themeDark: "Dunkel",
       noResults: "Kein Land gefunden.",
-      flagAlt: "Flagge von {name}",
+      flagAlt: "Zu erratende Flagge",
       livesLabel: "Verbleibende Leben: {count}",
       continents: {
         Europe: "Europa",
@@ -83,7 +83,7 @@
       themeLight: "Light",
       themeDark: "Dark",
       noResults: "No country found.",
-      flagAlt: "Flag of {name}",
+      flagAlt: "Flag to guess",
       livesLabel: "Lives remaining: {count}",
       continents: {
         Europe: "Europe",
@@ -198,7 +198,7 @@
     creditsClose.setAttribute("aria-label", t("close"));
 
     if (game) {
-      flagImg.alt = t("flagAlt", { name: game.current.name[settings.lang] });
+      flagImg.alt = t("flagAlt");
       if (currentScreen === "game") {
         renderHud();
         renderFeedback();
@@ -314,7 +314,7 @@
     search.disabled = false;
     nextButton.hidden = true;
     nextButton.textContent = t("next");
-    flagImg.alt = t("flagAlt", { name: game.current.name[settings.lang] });
+    flagImg.alt = t("flagAlt");
     showFlag(game.current);
     renderHud();
     renderFeedback();
