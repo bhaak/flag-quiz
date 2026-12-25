@@ -365,50 +365,58 @@
   }
 
   function squareGrid(colors) {
-    const total = 10000;
-    const raw = colors.map((color) => color.share * total);
-    const counts = raw.map((value) => Math.floor(value));
-    const remaining = total - counts.reduce((sum, value) => sum + value, 0);
+    const totalUnits = 1000;
+    const raw = colors.map((color) => color.share * totalUnits);
+    const units = raw.map((value) => Math.floor(value));
+    const remaining = totalUnits - units.reduce((sum, value) => sum + value, 0);
     const order = raw
       .map((value, index) => [value - Math.floor(value), index])
       .sort((a, b) => b[0] - a[0] || a[1] - b[1]);
     for (let i = 0; i < remaining; i++) {
-      counts[order[i % order.length][1]] += 1;
+      units[order[i % order.length][1]] += 1;
     }
-    const grid = [];
+
+    const cells = [];
+    const leftovers = [];
     for (let i = 0; i < colors.length; i++) {
-      for (let j = 0; j < counts[i]; j++) {
-        grid.push(colors[i].hex);
+      const full = Math.floor(units[i] / 10);
+      for (let j = 0; j < full; j++) {
+        cells.push([{ hex: colors[i].hex, units: 10 }]);
+      }
+      const rest = units[i] % 10;
+      if (rest > 0) leftovers.push({ hex: colors[i].hex, units: rest });
+    }
+    let strips = [];
+    let used = 0;
+    for (const leftover of leftovers) {
+      let left = leftover.units;
+      while (left > 0) {
+        const take = Math.min(left, 10 - used);
+        strips.push({ hex: leftover.hex, units: take });
+        used += take;
+        left -= take;
+        if (used === 10) {
+          cells.push(strips);
+          strips = [];
+          used = 0;
+        }
       }
     }
+    if (used > 0) cells.push(strips);
+
     const rects = [];
-    for (let my = 0; my < 10; my++) {
-      for (let mx = 0; mx < 10; mx++) {
-        const first = grid[my * 1000 + mx * 10];
-        let uniform = true;
-        for (let y = 0; y < 10 && uniform; y++) {
-          for (let x = 0; x < 10; x++) {
-            if (grid[(my * 10 + y) * 100 + mx * 10 + x] !== first) {
-              uniform = false;
-              break;
-            }
-          }
-        }
-        if (uniform) {
-          rects.push(`<rect x="${mx * 10}" y="${my * 10}" width="10" height="10" fill="${first}"/>`);
-          continue;
-        }
-        for (let y = 0; y < 10; y++) {
-          let x = 0;
-          while (x < 10) {
-            const row = (my * 10 + y) * 100 + mx * 10;
-            const hex = grid[row + x];
-            let length = 1;
-            while (x + length < 10 && grid[row + x + length] === hex) length += 1;
-            rects.push(`<rect x="${mx * 10 + x}" y="${my * 10 + y}" width="${length}" height="1" fill="${hex}"/>`);
-            x += length;
-          }
-        }
+    for (let index = 0; index < cells.length; index++) {
+      const cell = cells[index];
+      const mx = index % 10;
+      const my = Math.floor(index / 10);
+      if (cell.length === 1 && cell[0].units === 10) {
+        rects.push(`<rect x="${mx * 10}" y="${my * 10}" width="10" height="10" fill="${cell[0].hex}"/>`);
+        continue;
+      }
+      let x = 0;
+      for (const strip of cell) {
+        rects.push(`<rect x="${mx * 10 + x}" y="${my * 10}" width="${strip.units}" height="10" fill="${strip.hex}"/>`);
+        x += strip.units;
       }
     }
     let lines = "";

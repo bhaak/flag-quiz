@@ -83,9 +83,9 @@ frühere Wert `highscore` wird beim Laden in `flag:all` übernommen.
   in die nächste Hauptfarbe ein. Übrig bleiben die Hauptfarben mit Anteilen,
   die zusammen 100 % ergeben.
 - Darstellung umschaltbar: Kuchendiagramm oder Quadratraster. Das Raster
-  besteht aus 10×10 Makroquadraten (je 1 %) mit 10×10 Mikrozellen (0,01 %)
-  pro Makroquadrat, damit auch feine 0,1-%-Farbanteile sichtbar werden und
-  einzelne Quadrate mehrere Farben enthalten können.
+  besteht aus 10×10 Makroquadraten (je 1 %). Zuerst werden so viele volle
+  1-%-Quadrate wie möglich mit einer Farbe gefüllt; die Restanteile landen in
+  Teilquadraten als vertikale Streifen zu je 0,1 %.
 - Nach der Antwort wird die Flagge rechts neben der Farbdarstellung eingeblendet.
 - Embleme und Verläufe sind enthalten, sofern ihre Farbflächen die 0,1-%-Schwelle
   erreichen; Verläufe kommen nur in Emblemen vor (Ecuador, Guatemala, Mexiko,
