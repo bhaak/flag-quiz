@@ -1350,47 +1350,25 @@ if (typeof module !== "undefined" && module.exports) {
       units[order[i % order.length][1]] += 1;
     }
 
-    const cells = [];
-    const leftovers = [];
+    const stream = [];
     for (let i = 0; i < colors.length; i++) {
-      const full = Math.floor(units[i] / 10);
-      for (let j = 0; j < full; j++) {
-        cells.push([{ hex: colors[i].hex, units: 10 }]);
-      }
-      const rest = units[i] % 10;
-      if (rest > 0) leftovers.push({ hex: colors[i].hex, units: rest });
-    }
-    let strips = [];
-    let used = 0;
-    for (const leftover of leftovers) {
-      let left = leftover.units;
-      while (left > 0) {
-        const take = Math.min(left, 10 - used);
-        strips.push({ hex: leftover.hex, units: take });
-        used += take;
-        left -= take;
-        if (used === 10) {
-          cells.push(strips);
-          strips = [];
-          used = 0;
-        }
+      for (let j = 0; j < units[i]; j++) {
+        stream.push(colors[i].hex);
       }
     }
-    if (used > 0) cells.push(strips);
 
     const rects = [];
-    for (let index = 0; index < cells.length; index++) {
-      const cell = cells[index];
-      const mx = index % 10;
-      const my = Math.floor(index / 10);
-      if (cell.length === 1 && cell[0].units === 10) {
-        rects.push(`<rect x="${mx * 10}" y="${my * 10}" width="10" height="10" fill="${cell[0].hex}"/>`);
-        continue;
-      }
+    for (let slot = 0; slot < 100; slot++) {
+      const mx = slot % 10;
+      const my = Math.floor(slot / 10);
+      const start = slot * 10;
       let x = 0;
-      for (const strip of cell) {
-        rects.push(`<rect x="${mx * 10 + x}" y="${my * 10}" width="${strip.units}" height="10" fill="${strip.hex}"/>`);
-        x += strip.units;
+      while (x < 10) {
+        const hex = stream[start + x];
+        let length = 1;
+        while (x + length < 10 && stream[start + x + length] === hex) length += 1;
+        rects.push(`<rect x="${mx * 10 + x}" y="${my * 10}" width="${length}" height="10" fill="${hex}"/>`);
+        x += length;
       }
     }
     let lines = "";

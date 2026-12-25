@@ -534,20 +534,24 @@ test("color mode renders a pie chart instead of the flag", () => {
   assert.equal(h.colorView.getAttribute("aria-label"), "Flag colors");
 });
 
-test("square grid fills full 1% cells first and splits remainders vertically", () => {
+test("square grid keeps colors together and splits boundaries vertically", () => {
   const h = createHarness({}, "", 0);
   h.click(h.modeSwitch.children[1]);
   h.click(h.colorStyleSwitch.children[1]);
   h.click(h.$("start-button"));
   const html = h.colorView.innerHTML;
   const rects = (html.match(/<rect [^>]*\/>/g) || []).filter((rect) => !rect.includes("stroke="));
-  assert.equal(rects.filter((rect) => rect.includes('width="10" height="10"')).length, 98);
+  assert.equal(rects.filter((rect) => rect.includes('width="10" height="10"')).length, 97);
   assert.equal(rects.every((rect) => rect.includes('height="10"')), true);
-  assert.ok(rects.includes('<rect x="80" y="90" width="9" height="10" fill="#d50032"/>'));
-  assert.ok(rects.includes('<rect x="89" y="90" width="1" height="10" fill="#10069f"/>'));
-  assert.ok(rects.includes('<rect x="90" y="90" width="6" height="10" fill="#10069f"/>'));
-  assert.ok(rects.includes('<rect x="96" y="90" width="2" height="10" fill="#fedd00"/>'));
-  assert.ok(rects.includes('<rect x="98" y="90" width="2" height="10" fill="#c6aa76"/>'));
+  assert.ok(rects.includes('<rect x="40" y="30" width="9" height="10" fill="#d50032"/>'));
+  assert.ok(rects.includes('<rect x="49" y="30" width="1" height="10" fill="#10069f"/>'));
+  assert.ok(rects.includes('<rect x="80" y="60" width="6" height="10" fill="#10069f"/>'));
+  assert.ok(rects.includes('<rect x="86" y="60" width="4" height="10" fill="#fedd00"/>'));
+  assert.ok(rects.includes('<rect x="60" y="90" width="8" height="10" fill="#fedd00"/>'));
+  assert.ok(rects.includes('<rect x="68" y="90" width="2" height="10" fill="#c6aa76"/>'));
+  assert.ok(rects.includes('<rect x="70" y="90" width="10" height="10" fill="#c6aa76"/>'));
+  assert.ok(rects.includes('<rect x="80" y="90" width="10" height="10" fill="#c6aa76"/>'));
+  assert.ok(rects.includes('<rect x="90" y="90" width="10" height="10" fill="#c6aa76"/>'));
 });
 
 test("color mode reveals the flag on the right after an answer", () => {
