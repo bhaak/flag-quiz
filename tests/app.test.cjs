@@ -29,6 +29,7 @@ class FakeElement {
     this.open = false;
     this.src = "";
     this.alt = "";
+    this.innerHTML = "";
     this.classList = {
       add: (...names) => {
         const set = new Set(this._className.split(" ").filter(Boolean));
@@ -65,6 +66,7 @@ class FakeElement {
 
   replaceChildren(...nodes) {
     this.children = [];
+    this.innerHTML = "";
     this.append(...nodes);
   }
 
@@ -103,6 +105,8 @@ class FakeElement {
     if (selector === "button[data-lang]") return this.tagName === "BUTTON" && this.dataset.lang !== undefined;
     if (selector === "button[data-theme]") return this.tagName === "BUTTON" && this.dataset.theme !== undefined;
     if (selector === "button[data-continent]") return this.tagName === "BUTTON" && this.dataset.continent !== undefined;
+    if (selector === "button[data-mode]") return this.tagName === "BUTTON" && this.dataset.mode !== undefined;
+    if (selector === "button[data-color-style]") return this.tagName === "BUTTON" && this.dataset.colorStyle !== undefined;
     if (selector === "button.country") return this.tagName === "BUTTON" && this.classList.contains("country");
     return false;
   }
@@ -176,6 +180,8 @@ function createHarness(initialStorage = {}) {
     if (options.lang) element.dataset.lang = options.lang;
     if (options.theme) element.dataset.theme = options.theme;
     if (options.continent) element.dataset.continent = options.continent;
+    if (options.mode) element.dataset.mode = options.mode;
+    if (options.colorStyle) element.dataset.colorStyle = options.colorStyle;
     all.push(element);
     if (id) byId.set(id, element);
     return element;
@@ -193,6 +199,18 @@ function createHarness(initialStorage = {}) {
   for (const continent of ["Europe", "Asia", "Africa", "North America", "South America", "Oceania"]) {
     regionSwitch.append(el("button", "", { continent }));
   }
+  const modeSwitch = el("div", "mode-switch");
+  modeSwitch.append(
+    el("button", "", { mode: "flag", i18n: "modeFlags" }),
+    el("button", "", { mode: "color", i18n: "modeColors" }),
+  );
+  const colorStylePicker = el("div", "color-style-picker", { hidden: true });
+  const colorStyleSwitch = el("div", "color-style-switch");
+  colorStyleSwitch.append(
+    el("button", "", { colorStyle: "pie", i18n: "stylePie" }),
+    el("button", "", { colorStyle: "squares", i18n: "styleSquares" }),
+  );
+  colorStylePicker.append(colorStyleSwitch);
 
   el("section", "screen-start", { className: "screen" });
   el("section", "screen-game", { className: "screen", hidden: true });
@@ -207,6 +225,7 @@ function createHarness(initialStorage = {}) {
   el("strong", "streak");
   el("strong", "multiplier");
   el("img", "flag");
+  const colorView = el("div", "color-view", { hidden: true });
   el("div", "feedback");
   el("input", "search");
   el("div", "country-list");
@@ -284,7 +303,11 @@ function createHarness(initialStorage = {}) {
   };
   const listButtons = () => $("country-list").children.filter((child) => child.classList && child.classList.contains("country"));
 
-  return { $, click, runPendingTimers, currentCountry, listButtons, context, storage, brand, langSwitch, themeSwitch, regionSwitch };
+  return {
+    $, click, runPendingTimers, currentCountry, listButtons, context, storage,
+    brand, langSwitch, themeSwitch, regionSwitch, modeSwitch, colorStyleSwitch,
+    colorStylePicker, colorView,
+  };
 }
 
 test("app starts on start screen with system defaults", () => {
@@ -301,6 +324,8 @@ test("app starts on start screen with system defaults", () => {
     h.regionSwitch.children.every((button) => button.getAttribute("aria-pressed") === "true"),
     true,
   );
+  assert.equal(h.modeSwitch.children[0].getAttribute("aria-pressed"), "true");
+  assert.equal(h.colorStylePicker.hidden, true);
 });
 
 test("language and theme toggles update UI and persist", () => {
@@ -469,6 +494,45 @@ test("region selection limits game pool and highscore is stored per selection", 
   assert.equal(h.$("start-highscore").hidden, true);
   h.click(h.$("start-button"));
   assert.equal(h.listButtons().length, 197);
+});
+
+test("color mode toggles display style and persists both choices", () => {
+  const h = createHarness();
+  const colorButton = h.modeSwitch.children[1];
+  h.click(colorButton);
+  assert.equal(colorButton.getAttribute("aria-pressed"), "true");
+  assert.equal(h.colorStylePicker.hidden, false);
+
+  const squaresButton = h.colorStyleSwitch.children[1];
+  h.click(squaresButton);
+  assert.equal(squaresButton.getAttribute("aria-pressed"), "true");
+  const saved = JSON.parse(h.storage.get("flaggen-quiz"));
+  assert.equal(saved.mode, "color");
+  assert.equal(saved.colorStyle, "squares");
+});
+
+test("color mode renders a pie chart instead of the flag", () => {
+  const h = createHarness();
+  h.click(h.modeSwitch.children[1]);
+  h.click(h.$("start-button"));
+  assert.equal(h.$("flag").hidden, true);
+  assert.equal(h.colorView.hidden, false);
+  assert.match(h.colorView.innerHTML, /<svg/);
+  assert.match(h.colorView.innerHTML, /<path|<circle/);
+  assert.equal(h.colorView.getAttribute("aria-label"), "Farben der Flagge");
+  assert.equal(h.listButtons().length, 197);
+
+  h.click(h.langSwitch.children[1]);
+  assert.equal(h.colorView.getAttribute("aria-label"), "Flag colors");
+});
+
+test("color mode renders a 10x10 square grid", () => {
+  const h = createHarness();
+  h.click(h.modeSwitch.children[1]);
+  h.click(h.colorStyleSwitch.children[1]);
+  h.click(h.$("start-button"));
+  assert.match(h.colorView.innerHTML, /color-squares/);
+  assert.equal((h.colorView.innerHTML.match(/<span /g) || []).length, 100);
 });
 
 test("legacy highscore migrates to the all-regions key", () => {

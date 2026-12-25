@@ -40,8 +40,22 @@
       <div class="hero">
         <h1 id="start-title" data-i18n="title">Flaggen-Quiz</h1>
         <p class="tagline" data-i18n="tagline"></p>
-        <div class="region-picker">
-          <span class="region-label" data-i18n="regionsLabel"></span>
+        <div class="option-picker">
+          <span class="option-label" data-i18n="modeLabel"></span>
+          <div class="segmented" id="mode-switch" role="group" aria-label="Modus">
+            <button type="button" data-mode="flag" data-i18n="modeFlags">Flaggen</button>
+            <button type="button" data-mode="color" data-i18n="modeColors">Farben</button>
+          </div>
+        </div>
+        <div class="option-picker" id="color-style-picker" hidden>
+          <span class="option-label" data-i18n="colorStyleLabel"></span>
+          <div class="segmented" id="color-style-switch" role="group" aria-label="Darstellung">
+            <button type="button" data-color-style="pie" data-i18n="stylePie">Kuchen</button>
+            <button type="button" data-color-style="squares" data-i18n="styleSquares">Quadrate</button>
+          </div>
+        </div>
+        <div class="option-picker">
+          <span class="option-label" data-i18n="regionsLabel"></span>
           <div class="segmented region-options" id="region-options" role="group" aria-label="Regionen">
             <button type="button" data-continent="Europe">Europa</button>
             <button type="button" data-continent="Asia">Asien</button>
@@ -82,6 +96,7 @@
 
       <div class="flag-frame">
         <img id="flag" alt="" draggable="false">
+        <div id="color-view" class="color-view" role="img" hidden></div>
       </div>
 
       <div id="feedback" class="feedback" role="status" aria-live="polite"></div>

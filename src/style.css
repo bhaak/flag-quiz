@@ -172,7 +172,7 @@ a:focus-visible {
   font-size: 1.05rem;
 }
 
-.region-picker {
+.option-picker {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -180,7 +180,7 @@ a:focus-visible {
   max-width: 100%;
 }
 
-.region-label {
+.option-label {
   color: var(--muted);
   font-size: 0.8rem;
   font-weight: 600;
@@ -313,6 +313,35 @@ a:focus-visible {
   max-height: clamp(120px, 24vh, 200px);
   object-fit: contain;
   box-shadow: 0 0 0 1px var(--border);
+}
+
+.color-view {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--border);
+  --color-size: clamp(140px, 26vh, 200px);
+}
+
+.color-view svg {
+  display: block;
+  width: var(--color-size);
+  height: var(--color-size);
+}
+
+.color-squares {
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  gap: 1px;
+  width: var(--color-size);
+  height: var(--color-size);
+  padding: 1px;
+  background: var(--border);
+  border: 1px solid var(--border);
+}
+
+.color-squares span {
+  display: block;
 }
 
 .feedback {
@@ -573,6 +602,10 @@ a:focus-visible {
 
   #flag {
     max-height: clamp(100px, 20vh, 160px);
+  }
+
+  .color-view {
+    --color-size: clamp(120px, 22vh, 160px);
   }
 
   .country-list {

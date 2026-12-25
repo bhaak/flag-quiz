@@ -11,9 +11,10 @@ Das Spiel läuft endlos, bis drei Leben verbraucht sind.
 | Thema | Entscheidung |
 | --- | --- |
 | Plattform | Single-File HTML/JS, inline CSS und SVGs, keine Abhängigkeiten zur Laufzeit |
-| Modus | Solo, endlos, 3 Leben, Streak-Multiplikator, Highscore pro Regionenauswahl |
+| Modus | Solo, endlos, 3 Leben, Streak-Multiplikator, Highscore pro Modus und Regionenauswahl |
 | Antwortauswahl | Scrollbare Liste mit Suchfeld, gruppiert nach Kontinent, alphabetisch |
 | Regionen | Startauswahl: beliebige Kombination der sechs Kontinente, mindestens einer |
+| Farben-Modus | Statt der Flagge die Farbflächen als Kuchen oder 10×10-Quadratraster |
 | Inhalt | 197 Länder: 193 UN-Mitglieder, Vatikan, Palästina, Taiwan, Kosovo |
 | Flaggen | Eingebettete SVGs von Wikimedia Commons |
 | Sprachen | Deutsch und Englisch, umschaltbar |
@@ -26,10 +27,11 @@ steht im Datensatz.
 
 ## Spielablauf
 
-1. **Start:** Titel, Highscore der gewählten Regionen, Regionsauswahl,
-   Sprachumschalter, Theme-Umschalter, Start-Button.
-2. **Runde:** Flagge groß, darunter Suchfeld und Liste der Länder der
-   gewählten Regionen.
+1. **Start:** Titel, Highscore der gewählten Regionen, Modus- und
+   Darstellungsauswahl, Regionsauswahl, Sprachumschalter, Theme-Umschalter,
+   Start-Button.
+2. **Runde:** Flagge oder Farbdarstellung groß, darunter Suchfeld und Liste
+   der Länder der gewählten Regionen.
 3. **Feedback:** Richtige Antwort grün. Falsche Antwort rot markiert, das
    richtige Land wird grün gezeigt, ein Leben geht verloren.
 4. **Score:** 10 Punkte mal Multiplikator. Der Multiplikator steigt alle drei
@@ -61,15 +63,30 @@ steht im Datensatz.
   aliases: { de: ["CH"], en: ["Swiss Confederation", "CH"] },
   continent: "Europe",
   svg: "<svg…</svg>",
+  colors: [{ hex: "#002395", share: 0.25 }],
   license: "Public domain",
   sourceUrl: "https://commons.wikimedia.org/wiki/File:…"
 }
 ```
 
-Gespeichert in `localStorage`: `{ lang, theme, regions, highscores }`. Der
-Highscore gilt sprach- und themeübergreifend, wird aber pro Modus und
-Regionsauswahl getrennt geführt (`flag:all`, `flag:Europe,Asia`, ...). Der
+Gespeichert in `localStorage`: `{ lang, theme, mode, colorStyle, regions, highscores }`.
+Der Highscore gilt sprach- und themeübergreifend, wird aber pro Modus und
+Regionsauswahl getrennt geführt (`flag:all`, `color:Europe,Asia`, ...). Der
 frühere Wert `highscore` wird beim Laden in `flag:all` übernommen.
+
+## Farben-Modus
+
+- Die Farbflächen werden zur Build-Zeit aus den gerenderten SVG-Pixeln
+  ermittelt (`scripts/compute_colors.py`, 1000 px Breite, transparente Pixel
+  ignoriert).
+- Ähnliche Farben werden zusammengefasst; Cluster unter 1 % der Fläche gehen
+  in die nächste Hauptfarbe ein. Übrig bleiben die Hauptfarben mit Anteilen,
+  die zusammen 100 % ergeben.
+- Darstellung umschaltbar: Kuchendiagramm oder 10×10-Quadratraster (jedes Feld
+  entspricht 1 %, Restverteilung nach größtem Rest).
+- Embleme und Verläufe sind enthalten, sofern ihre Farbflächen die 1-%-Schwelle
+  erreichen; Verläufe kommen nur in Emblemen vor (Ecuador, Guatemala, Mexiko,
+  Nicaragua).
 
 ## Datenquelle und Verifikation
 
@@ -96,6 +113,8 @@ die Gesamtgröße handhabbar bleibt, wurde geprüft:
   eingebettete SVGs landen inline in einer Datei.
 - `scripts/fetch_flags.py` holt Länderliste, SVG, Größe, Lizenz und Quell-URL
   und schreibt `data/countries.json`.
+- `scripts/compute_colors.py` ergänzt quantisierte Farbanteile in
+  `data/countries.json` (benötigt librsvg via GdkPixbuf und Pillow).
 - `scripts/build.py` erzeugt aus `data/countries.json` und den Quellen in
   `src/` die fertige `index.html`.
 - Keine Laufzeitabhängigkeiten, funktioniert per Doppelklick offline.
@@ -109,19 +128,6 @@ die Gesamtgröße handhabbar bleibt, wurde geprüft:
 5. Credits-Dialog mit Quellen und Lizenzen.
 6. Prüfen: alle 197 Länder vorhanden, Suche findet Aliase, Score-Logik,
    Persistenz, offline lauffähig.
-
-## Geplante Erweiterungen
-
-### Farben-Modus
-- Statt der Flagge werden nur die Flaggenfarben mit ihren Flächenanteilen
-  gezeigt.
-- Zwei umschaltbare Untermodi: Kuchendiagramm und Quadrate.
-- Flächenanteile werden zur Build-Zeit aus den gerenderten SVG-Pixeln ermittelt
-  und im Datensatz gespeichert. Keine Laufzeitabhängigkeit.
-- Farben werden quantisiert; Embleme und Verläufe erzeugen viele Farbtöne und
-  brauchen eine feste Reduktionsregel. Verläufe kommen nur in Emblemen vor
-  (Ecuador, Guatemala, Mexiko, Nicaragua), die Flaggenflächen sind einfarbig.
-- Antwortauswahl bleibt die durchsuchbare Länderliste.
 
 ## Offene Annahmen
 

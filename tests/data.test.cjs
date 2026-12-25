@@ -20,6 +20,25 @@ test("every country has bilingual names, aliases, continent and SVG", () => {
   }
 });
 
+test("every country has quantized color shares", () => {
+  for (const country of countries) {
+    assert.ok(Array.isArray(country.colors) && country.colors.length >= 1, `${country.iso} colors`);
+    let sum = 0;
+    for (const color of country.colors) {
+      assert.match(color.hex, /^#[0-9a-f]{6}$/, `${country.iso} color hex`);
+      assert.ok(color.share > 0 && color.share <= 1, `${country.iso} color share`);
+      assert.ok(color.share >= 0.01, `${country.iso} color below threshold`);
+      sum += color.share;
+    }
+    assert.ok(Math.abs(sum - 1) < 1e-6, `${country.iso} shares sum to 1`);
+  }
+  assert.deepEqual(
+    countries.find((country) => country.iso === "DE").colors.map((color) => color.hex),
+    ["#000000", "#dd0000", "#ffce00"],
+  );
+  assert.equal(countries.find((country) => country.iso === "US").colors.length, 3);
+});
+
 test("only Oman requires attribution", () => {
   const requiring = countries.filter((c) => c.attributionRequired).map((c) => c.iso);
   assert.deepEqual(requiring, ["OM"]);

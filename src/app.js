@@ -39,6 +39,13 @@
       themeDark: "Dunkel",
       noResults: "Kein Land gefunden.",
       regionsLabel: "Regionen",
+      modeLabel: "Modus",
+      modeFlags: "Flaggen",
+      modeColors: "Farben",
+      colorStyleLabel: "Darstellung",
+      stylePie: "Kuchen",
+      styleSquares: "Quadrate",
+      colorAlt: "Farben der Flagge",
       flagAlt: "Zu erratende Flagge",
       livesLabel: "Verbleibende Leben: {count}",
       continents: {
@@ -85,6 +92,13 @@
       themeDark: "Dark",
       noResults: "No country found.",
       regionsLabel: "Regions",
+      modeLabel: "Mode",
+      modeFlags: "Flags",
+      modeColors: "Colors",
+      colorStyleLabel: "Display",
+      stylePie: "Pie",
+      styleSquares: "Squares",
+      colorAlt: "Flag colors",
       flagAlt: "Flag to guess",
       livesLabel: "Lives remaining: {count}",
       continents: {
@@ -104,6 +118,10 @@
   const langSwitch = $("lang-switch");
   const themeSwitch = $("theme-switch");
   const regionSwitch = $("region-options");
+  const modeSwitch = $("mode-switch");
+  const colorStyleSwitch = $("color-style-switch");
+  const colorStylePicker = $("color-style-picker");
+  const colorView = $("color-view");
   const startHighscore = $("start-highscore");
   const startHighscoreValue = $("start-highscore-value");
   const startButton = $("start-button");
@@ -137,6 +155,7 @@
   let flagUrl = null;
   let currentScreen = "start";
   let gameHighscoreKey = "";
+  let gameMode = "flag";
 
   function loadSettings() {
     let stored = {};
@@ -168,6 +187,8 @@
       theme: stored.theme === "light" || stored.theme === "dark"
         ? stored.theme
         : (prefersDark ? "dark" : "light"),
+      mode: stored.mode === "color" ? "color" : "flag",
+      colorStyle: stored.colorStyle === "squares" ? "squares" : "pie",
       regions,
       highscores,
     };
@@ -200,7 +221,19 @@
   }
 
   function currentHighscore() {
-    return settings.highscores[Logic.highscoreKey("flag", settings.regions)] || 0;
+    return settings.highscores[Logic.highscoreKey(settings.mode, settings.regions)] || 0;
+  }
+
+  function applyModeSettings() {
+    modeSwitch.setAttribute("aria-label", t("modeLabel"));
+    colorStyleSwitch.setAttribute("aria-label", t("colorStyleLabel"));
+    for (const button of modeSwitch.querySelectorAll("button")) {
+      button.setAttribute("aria-pressed", String(button.dataset.mode === settings.mode));
+    }
+    colorStylePicker.hidden = settings.mode !== "color";
+    for (const button of colorStyleSwitch.querySelectorAll("button")) {
+      button.setAttribute("aria-pressed", String(button.dataset.colorStyle === settings.colorStyle));
+    }
   }
 
   function renderRegionOptions() {
@@ -222,6 +255,7 @@
     langSwitch.setAttribute("aria-label", t("languageLabel"));
     themeSwitch.setAttribute("aria-label", t("themeLabel"));
     renderRegionOptions();
+    applyModeSettings();
     for (const button of langSwitch.querySelectorAll("button")) {
       button.setAttribute("aria-pressed", String(button.dataset.lang === settings.lang));
     }
@@ -231,6 +265,7 @@
 
     if (game) {
       flagImg.alt = t("flagAlt");
+      colorView.setAttribute("aria-label", t("colorAlt"));
       if (currentScreen === "game") {
         renderHud();
         renderFeedback();
@@ -301,6 +336,56 @@
       flagUrl = null;
     }
     flagImg.removeAttribute("src");
+  }
+
+  function pieChart(colors) {
+    const radius = 46;
+    const center = 50;
+    const outline = `<circle cx="50" cy="50" r="${radius}" fill="none" stroke="currentColor" stroke-width="1"/>`;
+    if (colors.length === 1) {
+      return `<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="${radius}" fill="${colors[0].hex}"/>${outline}</svg>`;
+    }
+    let angle = -Math.PI / 2;
+    let paths = "";
+    for (const color of colors) {
+      const sweep = color.share * Math.PI * 2;
+      const end = angle + sweep;
+      const x1 = center + radius * Math.cos(angle);
+      const y1 = center + radius * Math.sin(angle);
+      const x2 = center + radius * Math.cos(end);
+      const y2 = center + radius * Math.sin(end);
+      const large = sweep > Math.PI ? 1 : 0;
+      paths += `<path d="M${center} ${center} L${x1.toFixed(3)} ${y1.toFixed(3)} A${radius} ${radius} 0 ${large} 1 ${x2.toFixed(3)} ${y2.toFixed(3)} Z" fill="${color.hex}"/>`;
+      angle = end;
+    }
+    return `<svg viewBox="0 0 100 100" aria-hidden="true">${paths}${outline}</svg>`;
+  }
+
+  function squareGrid(colors) {
+    const raw = colors.map((color) => color.share * 100);
+    const counts = raw.map((value) => Math.floor(value));
+    const remaining = 100 - counts.reduce((sum, value) => sum + value, 0);
+    const order = raw
+      .map((value, index) => [value - Math.floor(value), index])
+      .sort((a, b) => b[0] - a[0] || a[1] - b[1]);
+    for (let i = 0; i < remaining; i++) {
+      counts[order[i][1]] += 1;
+    }
+    const cells = [];
+    for (let i = 0; i < colors.length; i++) {
+      for (let j = 0; j < counts[i]; j++) {
+        cells.push(`<span style="background-color:${colors[i].hex}"></span>`);
+      }
+    }
+    return `<div class="color-squares">${cells.join("")}</div>`;
+  }
+
+  function renderColorView(country) {
+    colorView.setAttribute("aria-label", t("colorAlt"));
+    const colors = Array.isArray(country.colors) ? country.colors : [];
+    colorView.innerHTML = settings.colorStyle === "squares"
+      ? squareGrid(colors)
+      : pieChart(colors);
   }
 
   function renderHud() {
@@ -377,7 +462,17 @@
     nextButton.hidden = true;
     nextButton.textContent = t("next");
     flagImg.alt = t("flagAlt");
-    showFlag(game.current);
+    if (gameMode === "color") {
+      flagImg.hidden = true;
+      clearFlag();
+      colorView.hidden = false;
+      renderColorView(game.current);
+    } else {
+      colorView.hidden = true;
+      colorView.replaceChildren();
+      flagImg.hidden = false;
+      showFlag(game.current);
+    }
     renderHud();
     renderFeedback();
     renderList();
@@ -390,7 +485,8 @@
     clearTimeout(timer);
     const pool = Logic.filterByRegions(COUNTRIES, settings.regions);
     game = Logic.createGame(pool);
-    gameHighscoreKey = Logic.highscoreKey("flag", settings.regions);
+    gameMode = settings.mode;
+    gameHighscoreKey = Logic.highscoreKey(gameMode, settings.regions);
     showScreen("game");
     renderRound();
   }
@@ -437,6 +533,8 @@
     overHighscore.textContent = settings.highscores[gameHighscoreKey] || 0;
     newHighscoreEl.hidden = !isNewHighscore;
     clearFlag();
+    colorView.replaceChildren();
+    colorView.hidden = true;
     showScreen("over");
   }
 
@@ -514,6 +612,23 @@
     saveSettings();
     renderRegionOptions();
     renderStart();
+  });
+
+  modeSwitch.addEventListener("click", (event) => {
+    const button = event.target.closest("button[data-mode]");
+    if (!button) return;
+    settings.mode = button.dataset.mode;
+    saveSettings();
+    applyModeSettings();
+    renderStart();
+  });
+
+  colorStyleSwitch.addEventListener("click", (event) => {
+    const button = event.target.closest("button[data-color-style]");
+    if (!button) return;
+    settings.colorStyle = button.dataset.colorStyle;
+    saveSettings();
+    applyModeSettings();
   });
 
   startButton.addEventListener("click", startGame);

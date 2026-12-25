@@ -14,15 +14,21 @@ Internetverbindung nötig.
 - 3 Leben, falsche Antwort kostet ein Leben und setzt die Serie zurück.
 - Richtige Antwort: 10 Punkte mal Multiplikator.
 - Multiplikator steigt alle drei richtigen Antworten (x1, x2, x3, ...).
+- Zwei Modi: Flaggen erkennen oder Farbflächen der Flagge als Kuchen bzw.
+  10×10-Quadratraster erkennen.
 - Vor dem Start lassen sich beliebige Kontinente auswählen; der Highscore
-  wird pro Auswahl getrennt geführt.
-- Regionen, Highscore, Sprache und Theme werden im `localStorage` gespeichert.
+  wird pro Modus und Auswahl getrennt geführt.
+- Modus, Darstellung, Regionen, Highscore, Sprache und Theme werden im
+  `localStorage` gespeichert.
 
 ## Entwicklung
 
 ```sh
 # Daten von Wikidata und Wikimedia Commons neu holen
 python3 scripts/fetch_flags.py
+
+# Farbanteile für den Farben-Modus berechnen (librsvg + Pillow nötig)
+python3 scripts/compute_colors.py
 
 # Einzelne index.html aus src/ und data/countries.json bauen
 python3 scripts/build.py
@@ -35,8 +41,9 @@ node --test tests/*.test.cjs
 
 - `index.html`: fertige Single-File-App
 - `src/`: Template, CSS, Spiellogik, UI
-- `data/countries.json`: 197 Länder mit Namen, Aliasen, Kontinent, SVG, Lizenz
+- `data/countries.json`: 197 Länder mit Namen, Aliasen, Kontinent, SVG, Farbanteilen, Lizenz
 - `scripts/fetch_flags.py`: Datenabruf
+- `scripts/compute_colors.py`: quantisierte Farbanteile berechnen
 - `scripts/curation.py`: kuratierte Namen, Aliase und Kontinente
 - `scripts/build.py`: baut `index.html`
 - `tests/`: Node-Tests für Logik, Datensatz und App-Ablauf
