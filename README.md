@@ -14,7 +14,9 @@ Internetverbindung nötig.
 - 3 Leben, falsche Antwort kostet ein Leben und setzt die Serie zurück.
 - Richtige Antwort: 10 Punkte mal Multiplikator.
 - Multiplikator steigt alle drei richtigen Antworten (x1, x2, x3, ...).
-- Highscore, Sprache und Theme werden im `localStorage` gespeichert.
+- Vor dem Start lassen sich beliebige Kontinente auswählen; der Highscore
+  wird pro Auswahl getrennt geführt.
+- Regionen, Highscore, Sprache und Theme werden im `localStorage` gespeichert.
 
 ## Entwicklung
 

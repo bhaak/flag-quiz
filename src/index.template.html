@@ -40,6 +40,17 @@
       <div class="hero">
         <h1 id="start-title" data-i18n="title">Flaggen-Quiz</h1>
         <p class="tagline" data-i18n="tagline"></p>
+        <div class="region-picker">
+          <span class="region-label" data-i18n="regionsLabel"></span>
+          <div class="segmented region-options" id="region-options" role="group" aria-label="Regionen">
+            <button type="button" data-continent="Europe">Europa</button>
+            <button type="button" data-continent="Asia">Asien</button>
+            <button type="button" data-continent="Africa">Afrika</button>
+            <button type="button" data-continent="North America">Nordamerika</button>
+            <button type="button" data-continent="South America">Südamerika</button>
+            <button type="button" data-continent="Oceania">Ozeanien</button>
+          </div>
+        </div>
         <div class="highscore-box" id="start-highscore" hidden>
           <span data-i18n="highscore"></span>
           <strong id="start-highscore-value">0</strong>

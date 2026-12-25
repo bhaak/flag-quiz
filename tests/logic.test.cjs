@@ -80,6 +80,26 @@ test("groupByContinent keeps continent order and drops empty groups", () => {
   assert.deepEqual(groups[0].countries.map((c) => c.iso), ["DE", "AT", "GB"]);
 });
 
+test("filterByRegions keeps only countries from selected continents", () => {
+  assert.deepEqual(
+    Logic.filterByRegions(COUNTRIES, ["Europe"]).map((country) => country.iso),
+    ["DE", "AT", "GB"],
+  );
+  assert.deepEqual(
+    Logic.filterByRegions(COUNTRIES, ["Europe", "Asia"]).map((country) => country.iso),
+    ["DE", "AT", "TR", "GB"],
+  );
+  assert.equal(Logic.filterByRegions(COUNTRIES, []).length, COUNTRIES.length);
+});
+
+test("highscoreKey is canonical and separates region selections and modes", () => {
+  assert.equal(Logic.highscoreKey("flag", Logic.CONTINENT_ORDER), "flag:all");
+  assert.equal(Logic.highscoreKey("flag", []), "flag:all");
+  assert.equal(Logic.highscoreKey("flag", ["Asia", "Europe"]), "flag:Europe,Asia");
+  assert.equal(Logic.highscoreKey("flag", ["Europe"]), "flag:Europe");
+  assert.equal(Logic.highscoreKey("color", ["Europe"]), "color:Europe");
+});
+
 test("multiplier rises every three correct answers", () => {
   assert.equal(Logic.multiplierFor(0), 1);
   assert.equal(Logic.multiplierFor(2), 1);

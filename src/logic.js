@@ -44,6 +44,22 @@ const Logic = (() => {
     })).filter((group) => group.countries.length > 0);
   }
 
+  function filterByRegions(countries, regions) {
+    if (!Array.isArray(regions) || !regions.length) return countries.slice();
+    const selected = new Set(regions);
+    return countries.filter((country) => selected.has(country.continent));
+  }
+
+  function highscoreKey(mode, regions) {
+    const valid = CONTINENT_ORDER.filter((continent) =>
+      Array.isArray(regions) && regions.includes(continent)
+    );
+    const suffix = valid.length === 0 || valid.length === CONTINENT_ORDER.length
+      ? "all"
+      : valid.join(",");
+    return mode + ":" + suffix;
+  }
+
   function shuffle(items, rng = Math.random) {
     const result = items.slice();
     for (let i = result.length - 1; i > 0; i--) {
@@ -122,6 +138,8 @@ const Logic = (() => {
     normalize,
     filterCountries,
     groupByContinent,
+    filterByRegions,
+    highscoreKey,
     shuffle,
     multiplierFor,
     createGame,

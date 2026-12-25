@@ -102,6 +102,7 @@ class FakeElement {
     if (selector === "button") return this.tagName === "BUTTON";
     if (selector === "button[data-lang]") return this.tagName === "BUTTON" && this.dataset.lang !== undefined;
     if (selector === "button[data-theme]") return this.tagName === "BUTTON" && this.dataset.theme !== undefined;
+    if (selector === "button[data-continent]") return this.tagName === "BUTTON" && this.dataset.continent !== undefined;
     if (selector === "button.country") return this.tagName === "BUTTON" && this.classList.contains("country");
     return false;
   }
@@ -136,10 +137,10 @@ class FakeElement {
   }
 }
 
-function createHarness() {
+function createHarness(initialStorage = {}) {
   const all = [];
   const byId = new Map();
-  const storage = new Map();
+  const storage = new Map(Object.entries(initialStorage));
   const timers = new Map();
   let timerId = 0;
   let blobUrlId = 0;
@@ -174,6 +175,7 @@ function createHarness() {
     if (options.i18n) element.dataset.i18n = options.i18n;
     if (options.lang) element.dataset.lang = options.lang;
     if (options.theme) element.dataset.theme = options.theme;
+    if (options.continent) element.dataset.continent = options.continent;
     all.push(element);
     if (id) byId.set(id, element);
     return element;
@@ -187,6 +189,10 @@ function createHarness() {
     el("button", "", { theme: "light", i18n: "themeLight" }),
     el("button", "", { theme: "dark", i18n: "themeDark" }),
   );
+  const regionSwitch = el("div", "region-options");
+  for (const continent of ["Europe", "Asia", "Africa", "North America", "South America", "Oceania"]) {
+    regionSwitch.append(el("button", "", { continent }));
+  }
 
   el("section", "screen-start", { className: "screen" });
   el("section", "screen-game", { className: "screen", hidden: true });
@@ -278,7 +284,7 @@ function createHarness() {
   };
   const listButtons = () => $("country-list").children.filter((child) => child.classList && child.classList.contains("country"));
 
-  return { $, click, runPendingTimers, currentCountry, listButtons, context, storage, brand, langSwitch, themeSwitch };
+  return { $, click, runPendingTimers, currentCountry, listButtons, context, storage, brand, langSwitch, themeSwitch, regionSwitch };
 }
 
 test("app starts on start screen with system defaults", () => {
@@ -290,6 +296,11 @@ test("app starts on start screen with system defaults", () => {
   assert.equal(h.context.document.documentElement.lang, "de");
   assert.equal(h.$("start-button").textContent, "Spiel starten");
   assert.equal(h.$("start-highscore").hidden, true);
+  assert.equal(h.regionSwitch.children.length, 6);
+  assert.equal(
+    h.regionSwitch.children.every((button) => button.getAttribute("aria-pressed") === "true"),
+    true,
+  );
 });
 
 test("language and theme toggles update UI and persist", () => {
@@ -373,7 +384,7 @@ test("full round flow: search, correct answer, wrong answer, game over", () => {
   assert.equal(h.$("over-highscore").textContent, 10);
   assert.equal(h.$("over-streak").textContent, 1);
   assert.equal(h.$("new-highscore").hidden, false);
-  assert.equal(JSON.parse(h.storage.get("flaggen-quiz")).highscore, 10);
+  assert.equal(JSON.parse(h.storage.get("flaggen-quiz")).highscores["flag:all"], 10);
 
   h.click(h.$("again-button"));
   assert.equal(h.$("screen-game").hidden, false);
@@ -402,6 +413,70 @@ test("search and language switch work during the game", () => {
   h.$("search").dispatch("input", { target: h.$("search") });
   assert.equal(h.listButtons().length, 0);
   assert.equal(h.$("country-list").children[0].textContent, "No country found.");
+});
+
+test("region selection limits game pool and highscore is stored per selection", () => {
+  const h = createHarness();
+  const europe = countries.filter((country) => country.continent === "Europe");
+  const europeButton = h.regionSwitch.children.find((button) => button.dataset.continent === "Europe");
+
+  for (const button of h.regionSwitch.children) {
+    if (button !== europeButton) h.click(button);
+  }
+  assert.equal(europeButton.getAttribute("aria-pressed"), "true");
+  assert.equal(
+    h.regionSwitch.children.filter((button) => button.getAttribute("aria-pressed") === "true").length,
+    1,
+  );
+
+  // The last remaining region cannot be deselected.
+  h.click(europeButton);
+  assert.equal(europeButton.getAttribute("aria-pressed"), "true");
+  assert.deepEqual(JSON.parse(h.storage.get("flaggen-quiz")).regions, ["Europe"]);
+
+  h.click(h.$("start-button"));
+  assert.equal(h.listButtons().length, europe.length);
+  assert.equal(
+    h.listButtons().every((button) => europe.some((country) => country.iso === button.dataset.iso)),
+    true,
+  );
+
+  const current = h.currentCountry();
+  h.click(h.listButtons().find((button) => button.dataset.iso === current.iso));
+  h.runPendingTimers();
+  assert.equal(h.$("score").textContent, 10);
+
+  for (let i = 0; i < 3; i++) {
+    const target = h.currentCountry();
+    const wrongButton = h.listButtons().find((button) => button.dataset.iso !== target.iso);
+    h.click(wrongButton);
+    h.click(h.$("next-button"));
+  }
+
+  assert.equal(h.$("screen-over").hidden, false);
+  assert.equal(h.$("over-highscore").textContent, 10);
+  const saved = JSON.parse(h.storage.get("flaggen-quiz"));
+  assert.equal(saved.highscores["flag:Europe"], 10);
+  assert.equal(saved.highscores["flag:all"], undefined);
+
+  h.click(h.$("home-button"));
+  assert.equal(h.$("start-highscore").hidden, false);
+  assert.equal(h.$("start-highscore-value").textContent, 10);
+
+  for (const button of h.regionSwitch.children) {
+    if (button.getAttribute("aria-pressed") === "false") h.click(button);
+  }
+  assert.equal(h.$("start-highscore").hidden, true);
+  h.click(h.$("start-button"));
+  assert.equal(h.listButtons().length, 197);
+});
+
+test("legacy highscore migrates to the all-regions key", () => {
+  const h = createHarness({
+    "flaggen-quiz": JSON.stringify({ lang: "de", theme: "light", highscore: 42 }),
+  });
+  assert.equal(h.$("start-highscore").hidden, false);
+  assert.equal(h.$("start-highscore-value").textContent, 42);
 });
 
 test("credits dialog lists all sources and highlights Oman", () => {

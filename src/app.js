@@ -38,6 +38,7 @@
       themeLight: "Hell",
       themeDark: "Dunkel",
       noResults: "Kein Land gefunden.",
+      regionsLabel: "Regionen",
       flagAlt: "Zu erratende Flagge",
       livesLabel: "Verbleibende Leben: {count}",
       continents: {
@@ -83,6 +84,7 @@
       themeLight: "Light",
       themeDark: "Dark",
       noResults: "No country found.",
+      regionsLabel: "Regions",
       flagAlt: "Flag to guess",
       livesLabel: "Lives remaining: {count}",
       continents: {
@@ -101,6 +103,7 @@
   const brand = $("brand");
   const langSwitch = $("lang-switch");
   const themeSwitch = $("theme-switch");
+  const regionSwitch = $("region-options");
   const startHighscore = $("start-highscore");
   const startHighscoreValue = $("start-highscore-value");
   const startButton = $("start-button");
@@ -133,6 +136,7 @@
   let timer = null;
   let flagUrl = null;
   let currentScreen = "start";
+  let gameHighscoreKey = "";
 
   function loadSettings() {
     let stored = {};
@@ -144,14 +148,28 @@
     const prefersDark = typeof matchMedia === "function"
       && matchMedia("(prefers-color-scheme: dark)").matches;
     const browserLang = (navigator.language || "en").toLowerCase().startsWith("de") ? "de" : "en";
+    const allRegions = Logic.CONTINENT_ORDER.slice();
+    let regions = Array.isArray(stored.regions)
+      ? allRegions.filter((continent) => stored.regions.includes(continent))
+      : allRegions;
+    if (!regions.length) regions = allRegions;
+    const highscores = {};
+    if (stored.highscores && typeof stored.highscores === "object") {
+      for (const [key, value] of Object.entries(stored.highscores)) {
+        if (Number.isFinite(value) && value > 0) highscores[key] = Math.floor(value);
+      }
+    }
+    if (Number.isFinite(stored.highscore) && stored.highscore > 0) {
+      const legacyKey = Logic.highscoreKey("flag", allRegions);
+      highscores[legacyKey] = Math.max(highscores[legacyKey] || 0, Math.floor(stored.highscore));
+    }
     return {
       lang: stored.lang === "de" || stored.lang === "en" ? stored.lang : browserLang,
       theme: stored.theme === "light" || stored.theme === "dark"
         ? stored.theme
         : (prefersDark ? "dark" : "light"),
-      highscore: Number.isFinite(stored.highscore) && stored.highscore > 0
-        ? Math.floor(stored.highscore)
-        : 0,
+      regions,
+      highscores,
     };
   }
 
@@ -181,6 +199,19 @@
     }
   }
 
+  function currentHighscore() {
+    return settings.highscores[Logic.highscoreKey("flag", settings.regions)] || 0;
+  }
+
+  function renderRegionOptions() {
+    regionSwitch.setAttribute("aria-label", t("regionsLabel"));
+    for (const button of regionSwitch.querySelectorAll("button[data-continent]")) {
+      const continent = button.dataset.continent;
+      button.textContent = STRINGS[settings.lang].continents[continent];
+      button.setAttribute("aria-pressed", String(settings.regions.includes(continent)));
+    }
+  }
+
   function applyLanguage() {
     document.documentElement.lang = settings.lang;
     document.title = t("title");
@@ -190,6 +221,7 @@
     }
     langSwitch.setAttribute("aria-label", t("languageLabel"));
     themeSwitch.setAttribute("aria-label", t("themeLabel"));
+    renderRegionOptions();
     for (const button of langSwitch.querySelectorAll("button")) {
       button.setAttribute("aria-pressed", String(button.dataset.lang === settings.lang));
     }
@@ -222,9 +254,10 @@
   }
 
   function renderStart() {
-    const hasHighscore = settings.highscore > 0;
+    const highscore = currentHighscore();
+    const hasHighscore = highscore > 0;
     startHighscore.hidden = !hasHighscore;
-    startHighscoreValue.textContent = settings.highscore;
+    startHighscoreValue.textContent = highscore;
   }
 
   function flagAspectRatio(svg) {
@@ -302,7 +335,7 @@
 
   function renderList() {
     if (!game) return;
-    const countries = Logic.filterCountries(COUNTRIES, query, settings.lang);
+    const countries = Logic.filterCountries(game.pool, query, settings.lang);
     const groups = Logic.groupByContinent(countries);
     countryList.replaceChildren();
     if (!groups.length) {
@@ -355,7 +388,9 @@
 
   function startGame() {
     clearTimeout(timer);
-    game = Logic.createGame(COUNTRIES);
+    const pool = Logic.filterByRegions(COUNTRIES, settings.regions);
+    game = Logic.createGame(pool);
+    gameHighscoreKey = Logic.highscoreKey("flag", settings.regions);
     showScreen("game");
     renderRound();
   }
@@ -391,14 +426,15 @@
   }
 
   function finishGame() {
-    const isNewHighscore = game.score > settings.highscore;
+    const previous = settings.highscores[gameHighscoreKey] || 0;
+    const isNewHighscore = game.score > previous;
     if (isNewHighscore) {
-      settings.highscore = game.score;
+      settings.highscores[gameHighscoreKey] = game.score;
       saveSettings();
     }
     overScore.textContent = game.score;
     overStreak.textContent = game.bestStreak;
-    overHighscore.textContent = settings.highscore;
+    overHighscore.textContent = settings.highscores[gameHighscoreKey] || 0;
     newHighscoreEl.hidden = !isNewHighscore;
     clearFlag();
     showScreen("over");
@@ -464,6 +500,20 @@
     settings.theme = button.dataset.theme;
     saveSettings();
     applyTheme();
+  });
+
+  regionSwitch.addEventListener("click", (event) => {
+    const button = event.target.closest("button[data-continent]");
+    if (!button) return;
+    const continent = button.dataset.continent;
+    const selected = settings.regions.includes(continent);
+    if (selected && settings.regions.length === 1) return;
+    settings.regions = selected
+      ? settings.regions.filter((item) => item !== continent)
+      : Logic.CONTINENT_ORDER.filter((item) => item === continent || settings.regions.includes(item));
+    saveSettings();
+    renderRegionOptions();
+    renderStart();
   });
 
   startButton.addEventListener("click", startGame);

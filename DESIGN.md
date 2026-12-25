@@ -11,8 +11,9 @@ Das Spiel läuft endlos, bis drei Leben verbraucht sind.
 | Thema | Entscheidung |
 | --- | --- |
 | Plattform | Single-File HTML/JS, inline CSS und SVGs, keine Abhängigkeiten zur Laufzeit |
-| Modus | Solo, endlos, 3 Leben, Streak-Multiplikator, Highscore |
+| Modus | Solo, endlos, 3 Leben, Streak-Multiplikator, Highscore pro Regionenauswahl |
 | Antwortauswahl | Scrollbare Liste mit Suchfeld, gruppiert nach Kontinent, alphabetisch |
+| Regionen | Startauswahl: beliebige Kombination der sechs Kontinente, mindestens einer |
 | Inhalt | 197 Länder: 193 UN-Mitglieder, Vatikan, Palästina, Taiwan, Kosovo |
 | Flaggen | Eingebettete SVGs von Wikimedia Commons |
 | Sprachen | Deutsch und Englisch, umschaltbar |
@@ -25,8 +26,10 @@ steht im Datensatz.
 
 ## Spielablauf
 
-1. **Start:** Titel, Highscore, Sprachumschalter, Theme-Umschalter, Start-Button.
-2. **Runde:** Flagge groß, darunter Suchfeld und Liste aller Länder.
+1. **Start:** Titel, Highscore der gewählten Regionen, Regionsauswahl,
+   Sprachumschalter, Theme-Umschalter, Start-Button.
+2. **Runde:** Flagge groß, darunter Suchfeld und Liste der Länder der
+   gewählten Regionen.
 3. **Feedback:** Richtige Antwort grün. Falsche Antwort rot markiert, das
    richtige Land wird grün gezeigt, ein Leben geht verloren.
 4. **Score:** 10 Punkte mal Multiplikator. Der Multiplikator steigt alle drei
@@ -63,8 +66,10 @@ steht im Datensatz.
 }
 ```
 
-Gespeichert in `localStorage`: `{ lang, theme, highscore }`. Der Highscore
-gilt sprach- und themeübergreifend.
+Gespeichert in `localStorage`: `{ lang, theme, regions, highscores }`. Der
+Highscore gilt sprach- und themeübergreifend, wird aber pro Modus und
+Regionsauswahl getrennt geführt (`flag:all`, `flag:Europe,Asia`, ...). Der
+frühere Wert `highscore` wird beim Laden in `flag:all` übernommen.
 
 ## Datenquelle und Verifikation
 
@@ -106,12 +111,6 @@ die Gesamtgröße handhabbar bleibt, wurde geprüft:
    Persistenz, offline lauffähig.
 
 ## Geplante Erweiterungen
-
-### Regions-Modus
-- Vor Spielstart beliebige Kombination der sechs Kontinente wählen.
-- Flaggen und Länderliste enthalten nur Länder der gewählten Kontinente.
-- Highscore wird pro Modus und Regionsauswahl getrennt gespeichert.
-- Regeln (3 Leben, Multiplikator) bleiben unverändert.
 
 ### Farben-Modus
 - Statt der Flagge werden nur die Flaggenfarben mit ihren Flächenanteilen
