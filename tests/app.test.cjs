@@ -535,6 +535,30 @@ test("color mode renders a 10x10 square grid", () => {
   assert.equal((h.colorView.innerHTML.match(/<span /g) || []).length, 100);
 });
 
+test("stored settings restore language, theme, mode, style, regions and highscore", () => {
+  const h = createHarness({
+    "flaggen-quiz": JSON.stringify({
+      lang: "en",
+      theme: "dark",
+      mode: "color",
+      colorStyle: "squares",
+      regions: ["Europe", "Asia"],
+      highscores: { "color:Europe,Asia": 50 },
+    }),
+  });
+  assert.equal(h.context.document.documentElement.lang, "en");
+  assert.equal(h.context.document.documentElement.dataset.theme, "dark");
+  assert.equal(h.modeSwitch.children[1].getAttribute("aria-pressed"), "true");
+  assert.equal(h.colorStylePicker.hidden, false);
+  assert.equal(h.colorStyleSwitch.children[1].getAttribute("aria-pressed"), "true");
+  const pressed = h.regionSwitch.children
+    .filter((button) => button.getAttribute("aria-pressed") === "true")
+    .map((button) => button.dataset.continent);
+  assert.deepEqual(pressed, ["Europe", "Asia"]);
+  assert.equal(h.$("start-highscore").hidden, false);
+  assert.equal(h.$("start-highscore-value").textContent, 50);
+});
+
 test("legacy highscore migrates to the all-regions key", () => {
   const h = createHarness({
     "flaggen-quiz": JSON.stringify({ lang: "de", theme: "light", highscore: 42 }),
