@@ -269,9 +269,10 @@ function createHarness() {
       timers.delete(id);
     }
   };
+  const stripRoot = (svg) => svg.replace(/<svg\b[^>]*>/i, "");
   const currentCountry = () => {
     assert.ok(lastBlob, "a flag blob was rendered");
-    const country = countries.find((c) => c.svg === lastBlob.parts[0]);
+    const country = countries.find((c) => stripRoot(c.svg) === stripRoot(lastBlob.parts[0]));
     assert.ok(country, "rendered flag belongs to a country");
     return country;
   };
@@ -332,6 +333,8 @@ test("full round flow: search, correct answer, wrong answer, game over", () => {
   // Correct answer.
   const first = h.currentCountry();
   assert.equal(h.$("flag").alt, "Zu erratende Flagge");
+  assert.equal(h.$("flag").width, 1000);
+  assert.ok(h.$("flag").height > 0);
   const correctButton = h.listButtons().find((button) => button.dataset.iso === first.iso);
   h.click(correctButton);
   assert.equal(h.$("score").textContent, 10);

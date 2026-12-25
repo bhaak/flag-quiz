@@ -227,9 +227,38 @@
     startHighscoreValue.textContent = settings.highscore;
   }
 
+  function flagAspectRatio(svg) {
+    const viewBox = svg.match(/viewBox=["']\s*([-\d.eE]+)[,\s]+([-\d.eE]+)[,\s]+([-\d.eE]+)[,\s]+([-\d.eE]+)/);
+    if (viewBox) {
+      const width = Number(viewBox[3]);
+      const height = Number(viewBox[4]);
+      if (width > 0 && height > 0) return width / height;
+    }
+    const widthMatch = svg.match(/<svg\b[^>]*\bwidth=["']([\d.eE+-]+)(?:px)?["']/i);
+    const heightMatch = svg.match(/<svg\b[^>]*\bheight=["']([\d.eE+-]+)(?:px)?["']/i);
+    if (widthMatch && heightMatch) {
+      const width = Number(widthMatch[1]);
+      const height = Number(heightMatch[1]);
+      if (width > 0 && height > 0) return width / height;
+    }
+    return 1.5;
+  }
+
+  function sizedSvg(svg, ratio) {
+    if (!/viewBox=/i.test(svg)) return svg;
+    const height = Math.round(1000 / ratio);
+    return svg.replace(/<svg\b([^>]*)>/i, (match, attrs) => {
+      const cleaned = attrs.replace(/\s(?:width|height)\s*=\s*["'][^"']*["']/gi, "");
+      return `<svg${cleaned} width="1000" height="${height}">`;
+    });
+  }
+
   function showFlag(country) {
     if (flagUrl) URL.revokeObjectURL(flagUrl);
-    flagUrl = URL.createObjectURL(new Blob([country.svg], { type: "image/svg+xml" }));
+    const ratio = flagAspectRatio(country.svg);
+    flagImg.width = 1000;
+    flagImg.height = Math.round(1000 / ratio);
+    flagUrl = URL.createObjectURL(new Blob([sizedSvg(country.svg, ratio)], { type: "image/svg+xml" }));
     flagImg.src = flagUrl;
   }
 
@@ -314,7 +343,7 @@
     search.disabled = false;
     nextButton.hidden = true;
     nextButton.textContent = t("next");
-    flagImg.alt = t("flagAlt");
+    flagImg.alt = t("flagAlt", { name: game.current.name[settings.lang] });
     showFlag(game.current);
     renderHud();
     renderFeedback();
