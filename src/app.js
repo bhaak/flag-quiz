@@ -365,22 +365,57 @@
   }
 
   function squareGrid(colors) {
-    const raw = colors.map((color) => color.share * 100);
+    const total = 10000;
+    const raw = colors.map((color) => color.share * total);
     const counts = raw.map((value) => Math.floor(value));
-    const remaining = 100 - counts.reduce((sum, value) => sum + value, 0);
+    const remaining = total - counts.reduce((sum, value) => sum + value, 0);
     const order = raw
       .map((value, index) => [value - Math.floor(value), index])
       .sort((a, b) => b[0] - a[0] || a[1] - b[1]);
     for (let i = 0; i < remaining; i++) {
-      counts[order[i][1]] += 1;
+      counts[order[i % order.length][1]] += 1;
     }
-    const cells = [];
+    const grid = [];
     for (let i = 0; i < colors.length; i++) {
       for (let j = 0; j < counts[i]; j++) {
-        cells.push(`<span style="background-color:${colors[i].hex}"></span>`);
+        grid.push(colors[i].hex);
       }
     }
-    return `<div class="color-squares">${cells.join("")}</div>`;
+    const rects = [];
+    for (let my = 0; my < 10; my++) {
+      for (let mx = 0; mx < 10; mx++) {
+        const first = grid[my * 1000 + mx * 10];
+        let uniform = true;
+        for (let y = 0; y < 10 && uniform; y++) {
+          for (let x = 0; x < 10; x++) {
+            if (grid[(my * 10 + y) * 100 + mx * 10 + x] !== first) {
+              uniform = false;
+              break;
+            }
+          }
+        }
+        if (uniform) {
+          rects.push(`<rect x="${mx * 10}" y="${my * 10}" width="10" height="10" fill="${first}"/>`);
+          continue;
+        }
+        for (let y = 0; y < 10; y++) {
+          let x = 0;
+          while (x < 10) {
+            const row = (my * 10 + y) * 100 + mx * 10;
+            const hex = grid[row + x];
+            let length = 1;
+            while (x + length < 10 && grid[row + x + length] === hex) length += 1;
+            rects.push(`<rect x="${mx * 10 + x}" y="${my * 10 + y}" width="${length}" height="1" fill="${hex}"/>`);
+            x += length;
+          }
+        }
+      }
+    }
+    let lines = "";
+    for (let i = 10; i < 100; i += 10) {
+      lines += `M${i} 0V100M0 ${i}H100`;
+    }
+    return `<svg class="color-squares" viewBox="0 0 100 100" aria-hidden="true">${rects.join("")}<path d="${lines}" fill="none" stroke="currentColor" stroke-width="0.5"/><rect x="0.25" y="0.25" width="99.5" height="99.5" fill="none" stroke="currentColor" stroke-width="0.5"/></svg>`;
   }
 
   function renderColorView(country) {

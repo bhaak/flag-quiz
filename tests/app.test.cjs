@@ -548,13 +548,15 @@ test("color mode reveals the flag on the right after an answer", () => {
   assert.equal(h.$("flag-frame").classList.contains("color-reveal"), false);
 });
 
-test("color mode renders a 10x10 square grid", () => {
+test("color mode renders a 10x10 square grid with finer sub-colors", () => {
   const h = createHarness();
   h.click(h.modeSwitch.children[1]);
   h.click(h.colorStyleSwitch.children[1]);
   h.click(h.$("start-button"));
-  assert.match(h.colorView.innerHTML, /color-squares/);
-  assert.equal((h.colorView.innerHTML.match(/<span /g) || []).length, 100);
+  assert.match(h.colorView.innerHTML, /class="color-squares"/);
+  assert.match(h.colorView.innerHTML, /M10 0V100M0 10H100/);
+  assert.ok((h.colorView.innerHTML.match(/<rect /g) || []).length >= 100);
+  assert.ok(!h.colorView.innerHTML.includes("<span"));
 });
 
 test("stored settings restore language, theme, mode, style, regions and highscore", () => {

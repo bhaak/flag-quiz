@@ -15,7 +15,7 @@ Internetverbindung nötig.
 - Richtige Antwort: 10 Punkte mal Multiplikator.
 - Multiplikator steigt alle drei richtigen Antworten (x1, x2, x3, ...).
 - Zwei Modi: Flaggen erkennen oder Farbflächen der Flagge als Kuchen bzw.
-  10×10-Quadratraster erkennen.
+  10×10-Quadratraster mit feinerer Unterteilung erkennen.
 - Vor dem Start lassen sich beliebige Kontinente auswählen; der Highscore
   wird pro Modus und Auswahl getrennt geführt.
 - Modus, Darstellung, Regionen, Highscore, Sprache und Theme werden im

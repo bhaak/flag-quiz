@@ -351,18 +351,9 @@ a:focus-visible {
 }
 
 .color-squares {
-  display: grid;
-  grid-template-columns: repeat(10, 1fr);
-  gap: 1px;
+  display: block;
   width: var(--color-size);
   height: var(--color-size);
-  padding: 1px;
-  background: var(--border);
-  border: 1px solid var(--border);
-}
-
-.color-squares span {
-  display: block;
 }
 
 .feedback {
