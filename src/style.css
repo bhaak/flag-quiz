@@ -494,7 +494,8 @@ a:focus-visible {
 .next-button {
   display: block;
   width: 100%;
-  margin-top: 12px;
+  margin-top: 0;
+  margin-bottom: 12px;
 }
 
 .badge {

@@ -21,6 +21,10 @@ test("index.html embeds the full country dataset", () => {
   assert.deepEqual(embedded, countries);
 });
 
+test("next button sits above the country list", () => {
+  assert.ok(html.indexOf('id="next-button"') < html.indexOf('id="country-list"'));
+});
+
 test("index.html embeds styles, logic and app code", () => {
   const style = fs.readFileSync(path.join(ROOT, "src", "style.css"), "utf8").trim();
   const logic = fs.readFileSync(path.join(ROOT, "src", "logic.js"), "utf8").trim();
