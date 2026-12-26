@@ -219,6 +219,7 @@ function createHarness(initialStorage = {}, search = "", random = null) {
   el("input", "player-name");
   el("div", "scoreboard", { hidden: true });
   el("ol", "score-list");
+  el("div", "game-player");
   el("button", "start-button", { i18n: "start" });
   el("button", "credits-button", { i18n: "credits" });
   el("span", "lives");
@@ -385,6 +386,7 @@ test("full round flow: search, correct answer, wrong answer, game over", () => {
   startGame(h);
 
   assert.equal(h.$("screen-game").hidden, false);
+  assert.equal(h.$("game-player").textContent, "Spieler: Anna");
   assert.equal(h.$("lives").children.length, 3);
   assert.equal(h.$("lives").children.every((heart) => !heart.classList.contains("lost")), true);
   assert.equal(h.listButtons().length, 197);
@@ -457,6 +459,7 @@ test("search and language switch work during the game", () => {
 
   h.click(h.langSwitch.children[1]);
   assert.equal(h.$("flag").alt, "Flag to guess");
+  assert.equal(h.$("game-player").textContent, "Player: Anna");
   assert.equal(h.listButtons().length, 197);
   const englishName = h.listButtons().find((button) => button.dataset.iso === current.iso).textContent;
   assert.equal(englishName, current.name.en);

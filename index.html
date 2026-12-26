@@ -357,6 +357,14 @@ a:focus-visible {
   color: var(--text);
 }
 
+.game-player {
+  margin-bottom: 8px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
 .hud {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -853,6 +861,7 @@ a:focus-visible {
     </section>
 
     <section id="screen-game" class="screen" hidden>
+      <div class="game-player" id="game-player"></div>
       <div class="hud">
         <div class="hud-item">
           <span class="hud-label" data-i18n="lives"></span>
@@ -1130,6 +1139,7 @@ if (typeof module !== "undefined" && module.exports) {
       regionsLabel: "Regionen",
       playerNameLabel: "Spielername",
       playerNamePlaceholder: "Name eingeben…",
+      playingAs: "Spieler: {name}",
       scoresLabel: "Bestenliste",
       modeLabel: "Modus",
       modeFlags: "Flaggen",
@@ -1186,6 +1196,7 @@ if (typeof module !== "undefined" && module.exports) {
       regionsLabel: "Regions",
       playerNameLabel: "Player name",
       playerNamePlaceholder: "Enter name…",
+      playingAs: "Player: {name}",
       scoresLabel: "High scores",
       modeLabel: "Mode",
       modeFlags: "Flags",
@@ -1221,6 +1232,7 @@ if (typeof module !== "undefined" && module.exports) {
   const playerNameInput = $("player-name");
   const scoreboard = $("scoreboard");
   const scoreList = $("score-list");
+  const gamePlayer = $("game-player");
   const startButton = $("start-button");
   const creditsButton = $("credits-button");
   const livesEl = $("lives");
@@ -1570,6 +1582,7 @@ if (typeof module !== "undefined" && module.exports) {
   }
 
   function renderHud() {
+    gamePlayer.textContent = t("playingAs", { name: settings.player });
     scoreEl.textContent = game.score;
     streakEl.textContent = game.streak;
     multiplierEl.textContent = "×" + Logic.multiplierFor(game.streak);

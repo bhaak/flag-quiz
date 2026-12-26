@@ -338,6 +338,14 @@ a:focus-visible {
   color: var(--text);
 }
 
+.game-player {
+  margin-bottom: 8px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
 .hud {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));

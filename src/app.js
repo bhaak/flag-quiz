@@ -43,6 +43,7 @@
       regionsLabel: "Regionen",
       playerNameLabel: "Spielername",
       playerNamePlaceholder: "Name eingeben…",
+      playingAs: "Spieler: {name}",
       scoresLabel: "Bestenliste",
       modeLabel: "Modus",
       modeFlags: "Flaggen",
@@ -99,6 +100,7 @@
       regionsLabel: "Regions",
       playerNameLabel: "Player name",
       playerNamePlaceholder: "Enter name…",
+      playingAs: "Player: {name}",
       scoresLabel: "High scores",
       modeLabel: "Mode",
       modeFlags: "Flags",
@@ -134,6 +136,7 @@
   const playerNameInput = $("player-name");
   const scoreboard = $("scoreboard");
   const scoreList = $("score-list");
+  const gamePlayer = $("game-player");
   const startButton = $("start-button");
   const creditsButton = $("credits-button");
   const livesEl = $("lives");
@@ -483,6 +486,7 @@
   }
 
   function renderHud() {
+    gamePlayer.textContent = t("playingAs", { name: settings.player });
     scoreEl.textContent = game.score;
     streakEl.textContent = game.streak;
     multiplierEl.textContent = "×" + Logic.multiplierFor(game.streak);

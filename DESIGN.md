@@ -32,8 +32,8 @@ steht im Datensatz.
 1. **Start:** Titel, Spielername (Pflicht), Modus- und Darstellungsauswahl,
    Regionsauswahl, Bestenliste, Sprachumschalter, Theme-Umschalter,
    Start-Button.
-2. **Runde:** Flagge oder Farbdarstellung groß, darunter Suchfeld und Liste
-   der Länder der gewählten Regionen.
+2. **Runde:** Spielername, Flagge oder Farbdarstellung groß, darunter Suchfeld
+   und Liste der Länder der gewählten Regionen.
 3. **Feedback:** Richtige Antwort grün. Falsche Antwort rot markiert, das
    richtige Land wird grün gezeigt, ein Leben geht verloren. Nach jeder
    Antwort folgt ein Weiter-Button, kein automatischer Rundenwechsel.
