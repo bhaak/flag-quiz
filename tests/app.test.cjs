@@ -388,7 +388,8 @@ test("full round flow: search, correct answer, wrong answer, game over", () => {
     h.listButtons().find((button) => button.dataset.iso === first.iso).classList.contains("correct"),
     true,
   );
-  h.runPendingTimers();
+  assert.equal(h.$("next-button").hidden, false);
+  h.click(h.$("next-button"));
   assert.equal(h.$("feedback").textContent, "");
   assert.equal(h.listButtons().every((button) => !button.disabled), true);
 
@@ -475,7 +476,7 @@ test("region selection limits game pool and highscore is stored per selection", 
 
   const current = h.currentCountry();
   h.click(h.listButtons().find((button) => button.dataset.iso === current.iso));
-  h.runPendingTimers();
+  h.click(h.$("next-button"));
   assert.equal(h.$("score").textContent, 10);
 
   for (let i = 0; i < 3; i++) {
@@ -564,12 +565,9 @@ test("color mode reveals the flag on the right after an answer", () => {
   h.click(h.listButtons()[0]);
   assert.equal(h.$("flag").hidden, false);
   assert.equal(h.$("flag-frame").classList.contains("color-reveal"), true);
+  assert.equal(h.$("next-button").hidden, false);
 
-  if (h.$("next-button").hidden) {
-    h.runPendingTimers();
-  } else {
-    h.click(h.$("next-button"));
-  }
+  h.click(h.$("next-button"));
   assert.equal(h.$("flag").hidden, true);
   assert.equal(h.$("flag-frame").classList.contains("color-reveal"), false);
 });
@@ -623,7 +621,7 @@ test("debug mode shows flag, pie and squares without saving highscore", () => {
 
   const current = h.currentCountry();
   h.click(h.listButtons().find((button) => button.dataset.iso === current.iso));
-  h.runPendingTimers();
+  h.click(h.$("next-button"));
   assert.equal(h.$("score").textContent, 10);
 
   for (let i = 0; i < 3; i++) {

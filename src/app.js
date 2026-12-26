@@ -154,7 +154,6 @@
   let settings = loadSettings();
   let game = null;
   let query = "";
-  let timer = null;
   let flagUrl = null;
   let currentScreen = "start";
   let gameHighscoreKey = "";
@@ -544,7 +543,6 @@
   }
 
   function startGame() {
-    clearTimeout(timer);
     const pool = Logic.filterByRegions(COUNTRIES, settings.regions);
     game = Logic.createGame(pool);
     gameMode = settings.mode;
@@ -564,17 +562,12 @@
     renderHud();
     renderFeedback();
     renderList();
-    if (result.correct) {
-      timer = setTimeout(advanceRound, 750);
-    } else {
-      nextButton.textContent = Logic.isGameOver(game) ? t("showResults") : t("next");
-      nextButton.hidden = false;
-      nextButton.focus();
-    }
+    nextButton.textContent = Logic.isGameOver(game) ? t("showResults") : t("next");
+    nextButton.hidden = false;
+    nextButton.focus();
   }
 
   function advanceRound() {
-    clearTimeout(timer);
     if (!game) return;
     if (Logic.isGameOver(game)) {
       finishGame();

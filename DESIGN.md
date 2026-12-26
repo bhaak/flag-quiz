@@ -33,7 +33,8 @@ steht im Datensatz.
 2. **Runde:** Flagge oder Farbdarstellung groß, darunter Suchfeld und Liste
    der Länder der gewählten Regionen.
 3. **Feedback:** Richtige Antwort grün. Falsche Antwort rot markiert, das
-   richtige Land wird grün gezeigt, ein Leben geht verloren.
+   richtige Land wird grün gezeigt, ein Leben geht verloren. Nach jeder
+   Antwort folgt ein Weiter-Button, kein automatischer Rundenwechsel.
 4. **Score:** 10 Punkte mal Multiplikator. Der Multiplikator steigt alle drei
    richtigen Antworten (x1, x2, x3, ...).
 5. **Ende:** Bei 0 Leben zeigt der Game-Over-Bildschirm Score, beste Streak,
