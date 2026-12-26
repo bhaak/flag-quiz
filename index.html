@@ -357,14 +357,6 @@ a:focus-visible {
   color: var(--text);
 }
 
-.game-player {
-  margin-bottom: 8px;
-  text-align: center;
-  color: var(--muted);
-  font-size: 0.9rem;
-  font-weight: 600;
-}
-
 .hud {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -861,7 +853,6 @@ a:focus-visible {
     </section>
 
     <section id="screen-game" class="screen" hidden>
-      <div class="game-player" id="game-player"></div>
       <div class="hud">
         <div class="hud-item">
           <span class="hud-label" data-i18n="lives"></span>
@@ -1232,7 +1223,6 @@ if (typeof module !== "undefined" && module.exports) {
   const playerNameInput = $("player-name");
   const scoreboard = $("scoreboard");
   const scoreList = $("score-list");
-  const gamePlayer = $("game-player");
   const startButton = $("start-button");
   const creditsButton = $("credits-button");
   const livesEl = $("lives");
@@ -1399,10 +1389,16 @@ if (typeof module !== "undefined" && module.exports) {
     }
   }
 
+  function renderBrand() {
+    brand.textContent = currentScreen === "game"
+      ? t("playingAs", { name: settings.player })
+      : t("title");
+  }
+
   function applyLanguage() {
     document.documentElement.lang = settings.lang;
     document.title = t("title");
-    brand.textContent = t("title");
+    renderBrand();
     for (const element of document.querySelectorAll("[data-i18n]")) {
       element.textContent = t(element.dataset.i18n);
     }
@@ -1441,6 +1437,7 @@ if (typeof module !== "undefined" && module.exports) {
     for (const section of document.querySelectorAll(".screen")) {
       section.hidden = section.id !== "screen-" + name;
     }
+    renderBrand();
     if (name === "start") renderStart();
   }
 
@@ -1582,7 +1579,6 @@ if (typeof module !== "undefined" && module.exports) {
   }
 
   function renderHud() {
-    gamePlayer.textContent = t("playingAs", { name: settings.player });
     scoreEl.textContent = game.score;
     streakEl.textContent = game.streak;
     multiplierEl.textContent = "×" + Logic.multiplierFor(game.streak);

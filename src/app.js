@@ -136,7 +136,6 @@
   const playerNameInput = $("player-name");
   const scoreboard = $("scoreboard");
   const scoreList = $("score-list");
-  const gamePlayer = $("game-player");
   const startButton = $("start-button");
   const creditsButton = $("credits-button");
   const livesEl = $("lives");
@@ -303,10 +302,16 @@
     }
   }
 
+  function renderBrand() {
+    brand.textContent = currentScreen === "game"
+      ? t("playingAs", { name: settings.player })
+      : t("title");
+  }
+
   function applyLanguage() {
     document.documentElement.lang = settings.lang;
     document.title = t("title");
-    brand.textContent = t("title");
+    renderBrand();
     for (const element of document.querySelectorAll("[data-i18n]")) {
       element.textContent = t(element.dataset.i18n);
     }
@@ -345,6 +350,7 @@
     for (const section of document.querySelectorAll(".screen")) {
       section.hidden = section.id !== "screen-" + name;
     }
+    renderBrand();
     if (name === "start") renderStart();
   }
 
@@ -486,7 +492,6 @@
   }
 
   function renderHud() {
-    gamePlayer.textContent = t("playingAs", { name: settings.player });
     scoreEl.textContent = game.score;
     streakEl.textContent = game.streak;
     multiplierEl.textContent = "×" + Logic.multiplierFor(game.streak);
