@@ -41,6 +41,9 @@
       themeDark: "Dunkel",
       noResults: "Kein Land gefunden.",
       regionsLabel: "Regionen",
+      playerNameLabel: "Spielername",
+      playerNamePlaceholder: "Name eingeben…",
+      scoresLabel: "Bestenliste",
       modeLabel: "Modus",
       modeFlags: "Flaggen",
       modeColors: "Farben",
@@ -94,6 +97,9 @@
       themeDark: "Dark",
       noResults: "No country found.",
       regionsLabel: "Regions",
+      playerNameLabel: "Player name",
+      playerNamePlaceholder: "Enter name…",
+      scoresLabel: "High scores",
       modeLabel: "Mode",
       modeFlags: "Flags",
       modeColors: "Colors",
@@ -125,8 +131,9 @@
   const colorStylePicker = $("color-style-picker");
   const colorView = $("color-view");
   const flagFrame = $("flag-frame");
-  const startHighscore = $("start-highscore");
-  const startHighscoreValue = $("start-highscore-value");
+  const playerNameInput = $("player-name");
+  const scoreboard = $("scoreboard");
+  const scoreList = $("score-list");
   const startButton = $("start-button");
   const creditsButton = $("credits-button");
   const livesEl = $("lives");
@@ -174,15 +181,35 @@
       ? allRegions.filter((continent) => stored.regions.includes(continent))
       : allRegions;
     if (!regions.length) regions = allRegions;
-    const highscores = {};
+    const legacyName = browserLang === "de" ? "Spieler" : "Player";
+    const scoreMaps = {};
+    const addScore = (key, name, score) => {
+      const trimmed = String(name).trim();
+      if (!trimmed || !Number.isFinite(score) || score < 0) return;
+      if (!scoreMaps[key]) scoreMaps[key] = new Map();
+      const value = Math.floor(score);
+      const existing = scoreMaps[key].get(trimmed);
+      if (existing === undefined || value > existing) scoreMaps[key].set(trimmed, value);
+    };
+    if (stored.scores && typeof stored.scores === "object") {
+      for (const [key, entries] of Object.entries(stored.scores)) {
+        if (!Array.isArray(entries)) continue;
+        for (const entry of entries) {
+          if (entry && typeof entry.name === "string") addScore(key, entry.name, entry.score);
+        }
+      }
+    }
     if (stored.highscores && typeof stored.highscores === "object") {
       for (const [key, value] of Object.entries(stored.highscores)) {
-        if (Number.isFinite(value) && value > 0) highscores[key] = Math.floor(value);
+        addScore(key, legacyName, value);
       }
     }
     if (Number.isFinite(stored.highscore) && stored.highscore > 0) {
-      const legacyKey = Logic.highscoreKey("flag", allRegions);
-      highscores[legacyKey] = Math.max(highscores[legacyKey] || 0, Math.floor(stored.highscore));
+      addScore(Logic.highscoreKey("flag", allRegions), legacyName, stored.highscore);
+    }
+    const scores = {};
+    for (const [key, map] of Object.entries(scoreMaps)) {
+      scores[key] = [...map.entries()].map(([name, score]) => ({ name, score }));
     }
     return {
       lang: stored.lang === "de" || stored.lang === "en" ? stored.lang : browserLang,
@@ -192,7 +219,8 @@
       mode: stored.mode === "color" ? "color" : "flag",
       colorStyle: stored.colorStyle === "squares" ? "squares" : "pie",
       regions,
-      highscores,
+      player: typeof stored.player === "string" ? stored.player : "",
+      scores,
     };
   }
 
@@ -222,8 +250,33 @@
     }
   }
 
-  function currentHighscore() {
-    return settings.highscores[Logic.highscoreKey(settings.mode, settings.regions)] || 0;
+  function currentScores() {
+    const key = Logic.highscoreKey(settings.mode, settings.regions);
+    return (settings.scores[key] || []).slice().sort((a, b) =>
+      b.score - a.score || a.name.localeCompare(b.name, settings.lang)
+    );
+  }
+
+  function renderScoreboard() {
+    const entries = currentScores();
+    scoreboard.hidden = entries.length === 0;
+    scoreList.replaceChildren();
+    for (let i = 0; i < entries.length; i++) {
+      const entry = entries[i];
+      const item = document.createElement("li");
+      item.className = "score-entry";
+      const rank = document.createElement("span");
+      rank.className = "score-rank";
+      rank.textContent = String(i + 1);
+      const name = document.createElement("span");
+      name.className = "score-name";
+      name.textContent = entry.name;
+      const score = document.createElement("span");
+      score.className = "score-value";
+      score.textContent = String(entry.score);
+      item.append(rank, name, score);
+      scoreList.append(item);
+    }
   }
 
   function applyModeSettings() {
@@ -263,6 +316,7 @@
     }
     search.setAttribute("placeholder", t("searchPlaceholder"));
     search.setAttribute("aria-label", t("searchLabel"));
+    playerNameInput.setAttribute("placeholder", t("playerNamePlaceholder"));
     creditsClose.setAttribute("aria-label", t("close"));
 
     if (game) {
@@ -280,6 +334,7 @@
       }
     }
     if (creditsDialog.open) renderCredits();
+    if (currentScreen === "start") renderScoreboard();
   }
 
   function showScreen(name) {
@@ -291,10 +346,11 @@
   }
 
   function renderStart() {
-    const highscore = currentHighscore();
-    const hasHighscore = highscore > 0;
-    startHighscore.hidden = !hasHighscore;
-    startHighscoreValue.textContent = highscore;
+    if (playerNameInput.value !== settings.player) {
+      playerNameInput.value = settings.player;
+    }
+    startButton.disabled = !settings.player.trim();
+    renderScoreboard();
   }
 
   function flagAspectRatio(svg) {
@@ -543,6 +599,10 @@
   }
 
   function startGame() {
+    const player = settings.player.trim();
+    if (!player) return;
+    settings.player = player;
+    saveSettings();
     const pool = Logic.filterByRegions(COUNTRIES, settings.regions);
     game = Logic.createGame(pool);
     gameMode = settings.mode;
@@ -578,15 +638,23 @@
   }
 
   function finishGame() {
-    const previous = settings.highscores[gameHighscoreKey] || 0;
+    const entries = settings.scores[gameHighscoreKey] || [];
+    const previous = entries.reduce((max, entry) => Math.max(max, entry.score), 0);
     const isNewHighscore = !DEBUG && game.score > previous;
-    if (isNewHighscore) {
-      settings.highscores[gameHighscoreKey] = game.score;
+    if (!DEBUG) {
+      if (!settings.scores[gameHighscoreKey]) settings.scores[gameHighscoreKey] = [];
+      const player = settings.player.trim() || (settings.lang === "de" ? "Spieler" : "Player");
+      const existing = settings.scores[gameHighscoreKey].find((entry) => entry.name === player);
+      if (existing) {
+        if (game.score > existing.score) existing.score = game.score;
+      } else {
+        settings.scores[gameHighscoreKey].push({ name: player, score: game.score });
+      }
       saveSettings();
     }
     overScore.textContent = game.score;
     overStreak.textContent = game.bestStreak;
-    overHighscore.textContent = DEBUG ? previous : (settings.highscores[gameHighscoreKey] || 0);
+    overHighscore.textContent = DEBUG ? previous : Math.max(previous, game.score);
     newHighscoreEl.hidden = !isNewHighscore;
     clearFlag();
     colorView.replaceChildren();
@@ -687,6 +755,12 @@
     settings.colorStyle = button.dataset.colorStyle;
     saveSettings();
     applyModeSettings();
+  });
+
+  playerNameInput.addEventListener("input", () => {
+    settings.player = playerNameInput.value.trim();
+    saveSettings();
+    startButton.disabled = !settings.player;
   });
 
   startButton.addEventListener("click", startGame);

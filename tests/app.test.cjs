@@ -216,8 +216,9 @@ function createHarness(initialStorage = {}, search = "", random = null) {
   el("section", "screen-game", { className: "screen", hidden: true });
   el("section", "screen-over", { className: "screen", hidden: true });
   el("h1", "start-title", { i18n: "title" });
-  el("div", "start-highscore", { hidden: true });
-  el("strong", "start-highscore-value");
+  el("input", "player-name");
+  el("div", "scoreboard", { hidden: true });
+  el("ol", "score-list");
   el("button", "start-button", { i18n: "start" });
   el("button", "credits-button", { i18n: "credits" });
   el("span", "lives");
@@ -317,6 +318,16 @@ function createHarness(initialStorage = {}, search = "", random = null) {
   };
 }
 
+function enterName(h, name = "Anna") {
+  h.$("player-name").value = name;
+  h.$("player-name").dispatch("input", { target: h.$("player-name") });
+}
+
+function startGame(h, name = "Anna") {
+  enterName(h, name);
+  h.click(h.$("start-button"));
+}
+
 test("app starts on start screen with system defaults", () => {
   const h = createHarness();
   assert.equal(h.$("screen-start").hidden, false);
@@ -325,7 +336,8 @@ test("app starts on start screen with system defaults", () => {
   assert.equal(h.context.document.documentElement.dataset.theme, "light");
   assert.equal(h.context.document.documentElement.lang, "de");
   assert.equal(h.$("start-button").textContent, "Spiel starten");
-  assert.equal(h.$("start-highscore").hidden, true);
+  assert.equal(h.$("start-button").disabled, true);
+  assert.equal(h.$("scoreboard").hidden, true);
   assert.equal(h.regionSwitch.children.length, 6);
   assert.equal(
     h.regionSwitch.children.every((button) => button.getAttribute("aria-pressed") === "true"),
@@ -356,9 +368,21 @@ test("language and theme toggles update UI and persist", () => {
   assert.equal(saved.theme, "dark");
 });
 
+test("player name is required and persisted", () => {
+  const h = createHarness();
+  assert.equal(h.$("start-button").disabled, true);
+  enterName(h, "   ");
+  assert.equal(h.$("start-button").disabled, true);
+  enterName(h, "Anna");
+  assert.equal(h.$("start-button").disabled, false);
+  assert.equal(JSON.parse(h.storage.get("flaggen-quiz")).player, "Anna");
+  enterName(h, "");
+  assert.equal(h.$("start-button").disabled, true);
+});
+
 test("full round flow: search, correct answer, wrong answer, game over", () => {
   const h = createHarness();
-  h.click(h.$("start-button"));
+  startGame(h);
 
   assert.equal(h.$("screen-game").hidden, false);
   assert.equal(h.$("lives").children.length, 3);
@@ -417,7 +441,8 @@ test("full round flow: search, correct answer, wrong answer, game over", () => {
   assert.equal(h.$("over-highscore").textContent, 10);
   assert.equal(h.$("over-streak").textContent, 1);
   assert.equal(h.$("new-highscore").hidden, false);
-  assert.equal(JSON.parse(h.storage.get("flaggen-quiz")).highscores["flag:all"], 10);
+  const saved = JSON.parse(h.storage.get("flaggen-quiz"));
+  assert.deepEqual(saved.scores["flag:all"], [{ name: "Anna", score: 10 }]);
 
   h.click(h.$("again-button"));
   assert.equal(h.$("screen-game").hidden, false);
@@ -427,7 +452,7 @@ test("full round flow: search, correct answer, wrong answer, game over", () => {
 
 test("search and language switch work during the game", () => {
   const h = createHarness();
-  h.click(h.$("start-button"));
+  startGame(h);
   const current = h.currentCountry();
 
   h.click(h.langSwitch.children[1]);
@@ -467,7 +492,7 @@ test("region selection limits game pool and highscore is stored per selection", 
   assert.equal(europeButton.getAttribute("aria-pressed"), "true");
   assert.deepEqual(JSON.parse(h.storage.get("flaggen-quiz")).regions, ["Europe"]);
 
-  h.click(h.$("start-button"));
+  startGame(h);
   assert.equal(h.listButtons().length, europe.length);
   assert.equal(
     h.listButtons().every((button) => europe.some((country) => country.iso === button.dataset.iso)),
@@ -489,18 +514,21 @@ test("region selection limits game pool and highscore is stored per selection", 
   assert.equal(h.$("screen-over").hidden, false);
   assert.equal(h.$("over-highscore").textContent, 10);
   const saved = JSON.parse(h.storage.get("flaggen-quiz"));
-  assert.equal(saved.highscores["flag:Europe"], 10);
-  assert.equal(saved.highscores["flag:all"], undefined);
+  assert.equal(saved.scores["flag:Europe"].length, 1);
+  assert.equal(saved.scores["flag:Europe"][0].score, 10);
+  assert.equal(saved.scores["flag:all"], undefined);
 
   h.click(h.$("home-button"));
-  assert.equal(h.$("start-highscore").hidden, false);
-  assert.equal(h.$("start-highscore-value").textContent, 10);
+  assert.equal(h.$("scoreboard").hidden, false);
+  assert.equal(h.$("score-list").children.length, 1);
+  assert.equal(h.$("score-list").children[0].children[1].textContent, "Anna");
+  assert.equal(h.$("score-list").children[0].children[2].textContent, "10");
 
   for (const button of h.regionSwitch.children) {
     if (button.getAttribute("aria-pressed") === "false") h.click(button);
   }
-  assert.equal(h.$("start-highscore").hidden, true);
-  h.click(h.$("start-button"));
+  assert.equal(h.$("scoreboard").hidden, true);
+  startGame(h);
   assert.equal(h.listButtons().length, 197);
 });
 
@@ -522,7 +550,7 @@ test("color mode toggles display style and persists both choices", () => {
 test("color mode renders a pie chart instead of the flag", () => {
   const h = createHarness();
   h.click(h.modeSwitch.children[1]);
-  h.click(h.$("start-button"));
+  startGame(h);
   assert.equal(h.$("flag").hidden, true);
   assert.equal(h.colorView.hidden, false);
   assert.match(h.colorView.innerHTML, /<svg/);
@@ -539,7 +567,7 @@ test("square grid keeps colors together and splits boundaries vertically", () =>
   const h = createHarness({}, "", 0);
   h.click(h.modeSwitch.children[1]);
   h.click(h.colorStyleSwitch.children[1]);
-  h.click(h.$("start-button"));
+  startGame(h);
   const html = h.colorView.innerHTML;
   const rects = (html.match(/<rect [^>]*\/>/g) || []).filter((rect) => !rect.includes("stroke="));
   assert.equal(rects.filter((rect) => rect.includes('width="10" height="10"')).length, 97);
@@ -558,7 +586,7 @@ test("square grid keeps colors together and splits boundaries vertically", () =>
 test("color mode reveals the flag on the right after an answer", () => {
   const h = createHarness();
   h.click(h.modeSwitch.children[1]);
-  h.click(h.$("start-button"));
+  startGame(h);
   assert.equal(h.$("flag").hidden, true);
   assert.equal(h.$("flag-frame").classList.contains("color-reveal"), false);
 
@@ -576,14 +604,14 @@ test("color mode renders a 10x10 square grid with finer sub-colors", () => {
   const h = createHarness();
   h.click(h.modeSwitch.children[1]);
   h.click(h.colorStyleSwitch.children[1]);
-  h.click(h.$("start-button"));
+  startGame(h);
   assert.match(h.colorView.innerHTML, /class="color-squares"/);
   assert.match(h.colorView.innerHTML, /M10 0V100M0 10H100/);
   assert.ok((h.colorView.innerHTML.match(/<rect /g) || []).length >= 100);
   assert.ok(!h.colorView.innerHTML.includes("<span"));
 });
 
-test("stored settings restore language, theme, mode, style, regions and highscore", () => {
+test("stored settings restore language, theme, mode, style, regions, player and scores", () => {
   const h = createHarness({
     "flaggen-quiz": JSON.stringify({
       lang: "en",
@@ -591,7 +619,14 @@ test("stored settings restore language, theme, mode, style, regions and highscor
       mode: "color",
       colorStyle: "squares",
       regions: ["Europe", "Asia"],
-      highscores: { "color:Europe,Asia": 50 },
+      player: "Anna",
+      scores: {
+        "color:Europe,Asia": [
+          { name: "Anna", score: 50, date: "2026-12-26T12:00:00.000Z" },
+          { name: "Anna", score: 30, date: "2026-12-24T12:00:00.000Z" },
+          { name: "Ben", score: 40 },
+        ],
+      },
     }),
   });
   assert.equal(h.context.document.documentElement.lang, "en");
@@ -603,13 +638,19 @@ test("stored settings restore language, theme, mode, style, regions and highscor
     .filter((button) => button.getAttribute("aria-pressed") === "true")
     .map((button) => button.dataset.continent);
   assert.deepEqual(pressed, ["Europe", "Asia"]);
-  assert.equal(h.$("start-highscore").hidden, false);
-  assert.equal(h.$("start-highscore-value").textContent, 50);
+  assert.equal(h.$("player-name").value, "Anna");
+  assert.equal(h.$("start-button").disabled, false);
+  assert.equal(h.$("scoreboard").hidden, false);
+  assert.equal(h.$("score-list").children.length, 2);
+  assert.equal(h.$("score-list").children[0].children[1].textContent, "Anna");
+  assert.equal(h.$("score-list").children[0].children[2].textContent, "50");
+  assert.equal(h.$("score-list").children[1].children[1].textContent, "Ben");
+  assert.equal(h.$("score-list").children[1].children[2].textContent, "40");
 });
 
-test("debug mode shows flag, pie and squares without saving highscore", () => {
+test("debug mode shows flag, pie and squares without saving scores", () => {
   const h = createHarness({}, "?debug=1");
-  h.click(h.$("start-button"));
+  startGame(h);
   assert.equal(h.$("flag").hidden, false);
   assert.equal(h.colorView.hidden, false);
   assert.match(h.colorView.innerHTML, /<svg/);
@@ -634,15 +675,61 @@ test("debug mode shows flag, pie and squares without saving highscore", () => {
   assert.equal(h.$("screen-over").hidden, false);
   assert.equal(h.$("over-highscore").textContent, 0);
   assert.equal(h.$("new-highscore").hidden, true);
-  assert.equal(h.storage.get("flaggen-quiz"), undefined);
+  const saved = JSON.parse(h.storage.get("flaggen-quiz"));
+  assert.equal(saved.scores["flag:all"], undefined);
 });
 
-test("legacy highscore migrates to the all-regions key", () => {
+test("legacy highscore migrates to a score entry for all regions", () => {
   const h = createHarness({
     "flaggen-quiz": JSON.stringify({ lang: "de", theme: "light", highscore: 42 }),
   });
-  assert.equal(h.$("start-highscore").hidden, false);
-  assert.equal(h.$("start-highscore-value").textContent, 42);
+  assert.equal(h.$("scoreboard").hidden, false);
+  assert.equal(h.$("score-list").children.length, 1);
+  assert.equal(h.$("score-list").children[0].children[1].textContent, "Spieler");
+  assert.equal(h.$("score-list").children[0].children[2].textContent, "42");
+});
+
+test("leaderboard keeps the best score per player sorted by score", () => {
+  const h = createHarness();
+  startGame(h, "Anna");
+  const first = h.currentCountry();
+  h.click(h.listButtons().find((button) => button.dataset.iso === first.iso));
+  h.click(h.$("next-button"));
+  for (let i = 0; i < 3; i++) {
+    const target = h.currentCountry();
+    h.click(h.listButtons().find((button) => button.dataset.iso !== target.iso));
+    h.click(h.$("next-button"));
+  }
+  h.click(h.$("home-button"));
+
+  startGame(h, "Ben");
+  for (let i = 0; i < 3; i++) {
+    const target = h.currentCountry();
+    h.click(h.listButtons().find((button) => button.dataset.iso !== target.iso));
+    h.click(h.$("next-button"));
+  }
+  h.click(h.$("home-button"));
+
+  startGame(h, "Anna");
+  for (let i = 0; i < 3; i++) {
+    const target = h.currentCountry();
+    h.click(h.listButtons().find((button) => button.dataset.iso !== target.iso));
+    h.click(h.$("next-button"));
+  }
+  h.click(h.$("home-button"));
+
+  const entries = h.$("score-list").children;
+  assert.equal(entries.length, 2);
+  assert.equal(entries[0].children.length, 3);
+  assert.equal(entries[0].children[1].textContent, "Anna");
+  assert.equal(entries[0].children[2].textContent, "10");
+  assert.equal(entries[1].children[1].textContent, "Ben");
+  assert.equal(entries[1].children[2].textContent, "0");
+  const saved = JSON.parse(h.storage.get("flaggen-quiz"));
+  assert.deepEqual(saved.scores["flag:all"], [
+    { name: "Anna", score: 10 },
+    { name: "Ben", score: 0 },
+  ]);
 });
 
 test("credits dialog lists all sources and highlights Oman", () => {

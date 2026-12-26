@@ -14,6 +14,8 @@ Das Spiel läuft endlos, bis drei Leben verbraucht sind.
 | Modus | Solo, endlos, 3 Leben, Streak-Multiplikator, Highscore pro Modus und Regionenauswahl |
 | Antwortauswahl | Scrollbare Liste mit Suchfeld, gruppiert nach Kontinent, alphabetisch |
 | Regionen | Startauswahl: beliebige Kombination der sechs Kontinente, mindestens einer |
+| Spieler | Pflicht-Namensfeld auf der Startseite, Name wird gespeichert |
+| Highscore | Bestenliste pro Modus und Regionenauswahl mit dem besten Score pro Spieler, ohne Datum; Debug speichert nicht |
 | Farben-Modus | Statt der Flagge die Farbflächen als Kuchen oder 10×10-Quadratraster |
 | Inhalt | 197 Länder: 193 UN-Mitglieder, Vatikan, Palästina, Taiwan, Kosovo |
 | Flaggen | Eingebettete SVGs von Wikimedia Commons |
@@ -27,8 +29,8 @@ steht im Datensatz.
 
 ## Spielablauf
 
-1. **Start:** Titel, Highscore der gewählten Regionen, Modus- und
-   Darstellungsauswahl, Regionsauswahl, Sprachumschalter, Theme-Umschalter,
+1. **Start:** Titel, Spielername (Pflicht), Modus- und Darstellungsauswahl,
+   Regionsauswahl, Bestenliste, Sprachumschalter, Theme-Umschalter,
    Start-Button.
 2. **Runde:** Flagge oder Farbdarstellung groß, darunter Suchfeld und Liste
    der Länder der gewählten Regionen.
@@ -70,10 +72,13 @@ steht im Datensatz.
 }
 ```
 
-Gespeichert in `localStorage`: `{ lang, theme, mode, colorStyle, regions, highscores }`.
-Der Highscore gilt sprach- und themeübergreifend, wird aber pro Modus und
-Regionsauswahl getrennt geführt (`flag:all`, `color:Europe,Asia`, ...). Der
-frühere Wert `highscore` wird beim Laden in `flag:all` übernommen.
+Gespeichert in `localStorage`:
+`{ lang, theme, mode, colorStyle, regions, player, scores }`. Pro Modus und
+Regionsauswahl (`flag:all`, `color:Europe,Asia`, ...) wird je Spieler nur der
+beste Score als `{ name, score }` abgelegt. Die Bestenliste zeigt alle Spieler
+absteigend nach Score. Frühere Werte `highscore`/`highscores` und ältere
+Einträge mit Datum werden beim Laden auf den besten Score pro Spieler
+reduziert; alte Werte erhalten den Namen „Spieler“/„Player“.
 
 ## Farben-Modus
 

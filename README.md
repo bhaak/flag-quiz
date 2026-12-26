@@ -16,10 +16,11 @@ Internetverbindung nötig.
 - Multiplikator steigt alle drei richtigen Antworten (x1, x2, x3, ...).
 - Zwei Modi: Flaggen erkennen oder Farbflächen der Flagge als Kuchen bzw.
   10×10-Quadratraster mit vertikalen Feinanteilen erkennen.
-- Vor dem Start lassen sich beliebige Kontinente auswählen; der Highscore
-  wird pro Modus und Auswahl getrennt geführt.
-- Modus, Darstellung, Regionen, Highscore, Sprache und Theme werden im
-  `localStorage` gespeichert.
+- Vor dem Start ist ein Spielername Pflicht und wird gespeichert.
+- Die Bestenliste zeigt pro Modus und Regionsauswahl den besten Score jedes
+  Spielers, absteigend sortiert und ohne Datum.
+- Modus, Darstellung, Regionen, Spielername, Scores, Sprache und Theme werden
+  im `localStorage` gespeichert.
 - Debug-Ansicht: `index.html?debug=1` öffnen. Im Spiel werden Flagge, Kuchen
   und Quadrate gleichzeitig sowie die Farbanteile in Prozent angezeigt; der
   Highscore wird nicht gespeichert.

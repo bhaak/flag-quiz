@@ -217,6 +217,93 @@ a:focus-visible {
   border-radius: 10px;
 }
 
+.name-field {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+}
+
+#player-name {
+  width: min(100%, 320px);
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  outline: none;
+  text-align: center;
+}
+
+#player-name:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);
+}
+
+.scoreboard {
+  width: 100%;
+  max-width: 440px;
+  padding: 12px 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  text-align: left;
+}
+
+.scoreboard-title {
+  margin: 0 0 8px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.score-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 200px;
+  overflow-y: auto;
+}
+
+.score-entry {
+  display: grid;
+  grid-template-columns: 2rem minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: baseline;
+  padding: 5px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.9rem;
+}
+
+.score-entry:last-child {
+  border-bottom: 0;
+}
+
+.score-rank {
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.score-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.score-value {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.primary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
 .highscore-box {
   display: inline-flex;
   gap: 10px;
@@ -727,6 +814,10 @@ a:focus-visible {
       <div class="hero">
         <h1 id="start-title" data-i18n="title">Flaggen-Quiz</h1>
         <p class="tagline" data-i18n="tagline"></p>
+        <div class="name-field">
+          <label class="option-label" for="player-name" data-i18n="playerNameLabel"></label>
+          <input id="player-name" type="text" maxlength="24" autocomplete="off" autocapitalize="words" spellcheck="false">
+        </div>
         <div class="option-picker">
           <span class="option-label" data-i18n="modeLabel"></span>
           <div class="segmented" id="mode-switch" role="group" aria-label="Modus">
@@ -752,9 +843,9 @@ a:focus-visible {
             <button type="button" data-continent="Oceania">Ozeanien</button>
           </div>
         </div>
-        <div class="highscore-box" id="start-highscore" hidden>
-          <span data-i18n="highscore"></span>
-          <strong id="start-highscore-value">0</strong>
+        <div class="scoreboard" id="scoreboard" hidden>
+          <h2 class="scoreboard-title" data-i18n="scoresLabel"></h2>
+          <ol class="score-list" id="score-list"></ol>
         </div>
         <button type="button" id="start-button" class="primary" data-i18n="start"></button>
         <button type="button" id="credits-button" class="link" data-i18n="credits"></button>
@@ -1037,6 +1128,9 @@ if (typeof module !== "undefined" && module.exports) {
       themeDark: "Dunkel",
       noResults: "Kein Land gefunden.",
       regionsLabel: "Regionen",
+      playerNameLabel: "Spielername",
+      playerNamePlaceholder: "Name eingeben…",
+      scoresLabel: "Bestenliste",
       modeLabel: "Modus",
       modeFlags: "Flaggen",
       modeColors: "Farben",
@@ -1090,6 +1184,9 @@ if (typeof module !== "undefined" && module.exports) {
       themeDark: "Dark",
       noResults: "No country found.",
       regionsLabel: "Regions",
+      playerNameLabel: "Player name",
+      playerNamePlaceholder: "Enter name…",
+      scoresLabel: "High scores",
       modeLabel: "Mode",
       modeFlags: "Flags",
       modeColors: "Colors",
@@ -1121,8 +1218,9 @@ if (typeof module !== "undefined" && module.exports) {
   const colorStylePicker = $("color-style-picker");
   const colorView = $("color-view");
   const flagFrame = $("flag-frame");
-  const startHighscore = $("start-highscore");
-  const startHighscoreValue = $("start-highscore-value");
+  const playerNameInput = $("player-name");
+  const scoreboard = $("scoreboard");
+  const scoreList = $("score-list");
   const startButton = $("start-button");
   const creditsButton = $("credits-button");
   const livesEl = $("lives");
@@ -1170,15 +1268,35 @@ if (typeof module !== "undefined" && module.exports) {
       ? allRegions.filter((continent) => stored.regions.includes(continent))
       : allRegions;
     if (!regions.length) regions = allRegions;
-    const highscores = {};
+    const legacyName = browserLang === "de" ? "Spieler" : "Player";
+    const scoreMaps = {};
+    const addScore = (key, name, score) => {
+      const trimmed = String(name).trim();
+      if (!trimmed || !Number.isFinite(score) || score < 0) return;
+      if (!scoreMaps[key]) scoreMaps[key] = new Map();
+      const value = Math.floor(score);
+      const existing = scoreMaps[key].get(trimmed);
+      if (existing === undefined || value > existing) scoreMaps[key].set(trimmed, value);
+    };
+    if (stored.scores && typeof stored.scores === "object") {
+      for (const [key, entries] of Object.entries(stored.scores)) {
+        if (!Array.isArray(entries)) continue;
+        for (const entry of entries) {
+          if (entry && typeof entry.name === "string") addScore(key, entry.name, entry.score);
+        }
+      }
+    }
     if (stored.highscores && typeof stored.highscores === "object") {
       for (const [key, value] of Object.entries(stored.highscores)) {
-        if (Number.isFinite(value) && value > 0) highscores[key] = Math.floor(value);
+        addScore(key, legacyName, value);
       }
     }
     if (Number.isFinite(stored.highscore) && stored.highscore > 0) {
-      const legacyKey = Logic.highscoreKey("flag", allRegions);
-      highscores[legacyKey] = Math.max(highscores[legacyKey] || 0, Math.floor(stored.highscore));
+      addScore(Logic.highscoreKey("flag", allRegions), legacyName, stored.highscore);
+    }
+    const scores = {};
+    for (const [key, map] of Object.entries(scoreMaps)) {
+      scores[key] = [...map.entries()].map(([name, score]) => ({ name, score }));
     }
     return {
       lang: stored.lang === "de" || stored.lang === "en" ? stored.lang : browserLang,
@@ -1188,7 +1306,8 @@ if (typeof module !== "undefined" && module.exports) {
       mode: stored.mode === "color" ? "color" : "flag",
       colorStyle: stored.colorStyle === "squares" ? "squares" : "pie",
       regions,
-      highscores,
+      player: typeof stored.player === "string" ? stored.player : "",
+      scores,
     };
   }
 
@@ -1218,8 +1337,33 @@ if (typeof module !== "undefined" && module.exports) {
     }
   }
 
-  function currentHighscore() {
-    return settings.highscores[Logic.highscoreKey(settings.mode, settings.regions)] || 0;
+  function currentScores() {
+    const key = Logic.highscoreKey(settings.mode, settings.regions);
+    return (settings.scores[key] || []).slice().sort((a, b) =>
+      b.score - a.score || a.name.localeCompare(b.name, settings.lang)
+    );
+  }
+
+  function renderScoreboard() {
+    const entries = currentScores();
+    scoreboard.hidden = entries.length === 0;
+    scoreList.replaceChildren();
+    for (let i = 0; i < entries.length; i++) {
+      const entry = entries[i];
+      const item = document.createElement("li");
+      item.className = "score-entry";
+      const rank = document.createElement("span");
+      rank.className = "score-rank";
+      rank.textContent = String(i + 1);
+      const name = document.createElement("span");
+      name.className = "score-name";
+      name.textContent = entry.name;
+      const score = document.createElement("span");
+      score.className = "score-value";
+      score.textContent = String(entry.score);
+      item.append(rank, name, score);
+      scoreList.append(item);
+    }
   }
 
   function applyModeSettings() {
@@ -1259,6 +1403,7 @@ if (typeof module !== "undefined" && module.exports) {
     }
     search.setAttribute("placeholder", t("searchPlaceholder"));
     search.setAttribute("aria-label", t("searchLabel"));
+    playerNameInput.setAttribute("placeholder", t("playerNamePlaceholder"));
     creditsClose.setAttribute("aria-label", t("close"));
 
     if (game) {
@@ -1276,6 +1421,7 @@ if (typeof module !== "undefined" && module.exports) {
       }
     }
     if (creditsDialog.open) renderCredits();
+    if (currentScreen === "start") renderScoreboard();
   }
 
   function showScreen(name) {
@@ -1287,10 +1433,11 @@ if (typeof module !== "undefined" && module.exports) {
   }
 
   function renderStart() {
-    const highscore = currentHighscore();
-    const hasHighscore = highscore > 0;
-    startHighscore.hidden = !hasHighscore;
-    startHighscoreValue.textContent = highscore;
+    if (playerNameInput.value !== settings.player) {
+      playerNameInput.value = settings.player;
+    }
+    startButton.disabled = !settings.player.trim();
+    renderScoreboard();
   }
 
   function flagAspectRatio(svg) {
@@ -1539,6 +1686,10 @@ if (typeof module !== "undefined" && module.exports) {
   }
 
   function startGame() {
+    const player = settings.player.trim();
+    if (!player) return;
+    settings.player = player;
+    saveSettings();
     const pool = Logic.filterByRegions(COUNTRIES, settings.regions);
     game = Logic.createGame(pool);
     gameMode = settings.mode;
@@ -1574,15 +1725,23 @@ if (typeof module !== "undefined" && module.exports) {
   }
 
   function finishGame() {
-    const previous = settings.highscores[gameHighscoreKey] || 0;
+    const entries = settings.scores[gameHighscoreKey] || [];
+    const previous = entries.reduce((max, entry) => Math.max(max, entry.score), 0);
     const isNewHighscore = !DEBUG && game.score > previous;
-    if (isNewHighscore) {
-      settings.highscores[gameHighscoreKey] = game.score;
+    if (!DEBUG) {
+      if (!settings.scores[gameHighscoreKey]) settings.scores[gameHighscoreKey] = [];
+      const player = settings.player.trim() || (settings.lang === "de" ? "Spieler" : "Player");
+      const existing = settings.scores[gameHighscoreKey].find((entry) => entry.name === player);
+      if (existing) {
+        if (game.score > existing.score) existing.score = game.score;
+      } else {
+        settings.scores[gameHighscoreKey].push({ name: player, score: game.score });
+      }
       saveSettings();
     }
     overScore.textContent = game.score;
     overStreak.textContent = game.bestStreak;
-    overHighscore.textContent = DEBUG ? previous : (settings.highscores[gameHighscoreKey] || 0);
+    overHighscore.textContent = DEBUG ? previous : Math.max(previous, game.score);
     newHighscoreEl.hidden = !isNewHighscore;
     clearFlag();
     colorView.replaceChildren();
@@ -1683,6 +1842,12 @@ if (typeof module !== "undefined" && module.exports) {
     settings.colorStyle = button.dataset.colorStyle;
     saveSettings();
     applyModeSettings();
+  });
+
+  playerNameInput.addEventListener("input", () => {
+    settings.player = playerNameInput.value.trim();
+    saveSettings();
+    startButton.disabled = !settings.player;
   });
 
   startButton.addEventListener("click", startGame);
