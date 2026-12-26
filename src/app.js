@@ -523,7 +523,8 @@
 
   function renderList() {
     if (!game) return;
-    const countries = Logic.filterCountries(game.pool, query, settings.lang);
+    const available = game.pool.filter((country) => !game.played.has(country.iso));
+    const countries = Logic.filterCountries(available, query, settings.lang);
     const groups = Logic.groupByContinent(countries);
     countryList.replaceChildren();
     if (!groups.length) {

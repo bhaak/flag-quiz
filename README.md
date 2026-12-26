@@ -19,6 +19,8 @@ Internetverbindung nötig.
 - Vor dem Start ist ein Spielername Pflicht und wird gespeichert.
 - Die Bestenliste zeigt pro Modus und Regionsauswahl den besten Score jedes
   Spielers, absteigend sortiert und ohne Datum.
+- Bereits gespielte Länder werden bis zum Neumischen des Pools aus der
+  Länderliste und Suche entfernt.
 - Modus, Darstellung, Regionen, Spielername, Scores, Sprache und Theme werden
   im `localStorage` gespeichert.
 - Debug-Ansicht: `index.html?debug=1` öffnen. Im Spiel werden Flagge, Kuchen

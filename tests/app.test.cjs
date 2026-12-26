@@ -454,6 +454,20 @@ test("full round flow: search, correct answer, wrong answer, game over", () => {
   assert.equal(h.$("brand").textContent, "Flaggen-Quiz");
 });
 
+test("played countries are removed from the list and search", () => {
+  const h = createHarness();
+  startGame(h);
+  const first = h.currentCountry();
+  h.click(h.listButtons().find((button) => button.dataset.iso === first.iso));
+  h.click(h.$("next-button"));
+  assert.equal(h.listButtons().length, 196);
+  assert.equal(h.listButtons().some((button) => button.dataset.iso === first.iso), false);
+
+  h.$("search").value = first.name.de;
+  h.$("search").dispatch("input", { target: h.$("search") });
+  assert.equal(h.listButtons().some((button) => button.dataset.iso === first.iso), false);
+});
+
 test("search and language switch work during the game", () => {
   const h = createHarness();
   startGame(h);

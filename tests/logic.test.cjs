@@ -161,6 +161,20 @@ test("advance requires an answer first", () => {
   assert.equal(Logic.advance(game), false);
 });
 
+test("played countries leave the pool until the queue reshuffles", () => {
+  const pool = COUNTRIES.slice(0, 2);
+  const game = Logic.createGame(pool, () => 0.5);
+  const first = game.current.iso;
+  Logic.answer(game, first);
+  Logic.advance(game);
+  assert.equal(game.played.has(first), true);
+  const second = game.current.iso;
+  Logic.answer(game, second);
+  Logic.advance(game);
+  assert.equal(game.played.size, 0);
+  assert.notEqual(game.current.iso, second);
+});
+
 test("queue reshuffles without repeating the current country", () => {
   const pool = COUNTRIES.slice(0, 2);
   const game = Logic.createGame(pool, fixedRng(0.5));

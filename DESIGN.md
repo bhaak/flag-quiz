@@ -33,7 +33,9 @@ steht im Datensatz.
    Regionsauswahl, Bestenliste, Sprachumschalter, Theme-Umschalter,
    Start-Button.
 2. **Runde:** Spielername im Topbar-Titel, Flagge oder Farbdarstellung groß,
-   darunter Suchfeld und Liste der Länder der gewählten Regionen.
+   darunter Suchfeld und Liste der Länder der gewählten Regionen. Bereits
+   gespielte Länder verschwinden bis zum nächsten Neumischen aus Liste und
+   Suche.
 3. **Feedback:** Richtige Antwort grün. Falsche Antwort rot markiert, das
    richtige Land wird grün gezeigt, ein Leben geht verloren. Nach jeder
    Antwort folgt ein Weiter-Button, kein automatischer Rundenwechsel.

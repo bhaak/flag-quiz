@@ -85,6 +85,7 @@ const Logic = (() => {
       bestStreak: 0,
       lives: MAX_LIVES,
       answered: null,
+      played: new Set(),
     };
     game.current = game.queue.pop();
     return game;
@@ -120,6 +121,7 @@ const Logic = (() => {
     if (!game.answered || isGameOver(game)) return false;
     const previous = game.current;
     game.answered = null;
+    game.played.add(previous.iso);
     if (!game.queue.length) {
       game.queue = shuffle(game.pool, game.rng);
       if (game.queue.length > 1 && game.queue[game.queue.length - 1].iso === previous.iso) {
@@ -127,6 +129,7 @@ const Logic = (() => {
         const last = game.queue.length - 1;
         [game.queue[i], game.queue[last]] = [game.queue[last], game.queue[i]];
       }
+      game.played.clear();
     }
     game.current = game.queue.pop();
     return true;
