@@ -2,6 +2,10 @@
 
 (() => {
   const STORAGE_KEY = "flaggen-quiz";
+  const COLOR_FAMILIES = [
+    "black", "white", "gray", "red", "orange", "brown",
+    "yellow", "green", "turquoise", "blue", "purple", "pink",
+  ];
   const DEBUG = typeof location !== "undefined"
     && /(?:^|[?&#])debug(?:=(?:1|true|on))?(?:&|$)/.test(location.search + location.hash);
   const GALLERY = typeof location !== "undefined"
@@ -57,7 +61,23 @@
       galleryTitle: "Alle Flaggen (Debug)",
       galleryHint: "Flagge, Kuchen, Quadrate und Prozentwerte aller 197 Länder.",
       galleryFilterLabel: "Kontinent",
+      galleryColorLabel: "Farben",
       allContinents: "Alle",
+      onlySelectedColors: "Nur ausgewählte Farben",
+      colorFamilies: {
+        black: "Schwarz",
+        white: "Weiß",
+        gray: "Grau",
+        red: "Rot",
+        orange: "Orange",
+        brown: "Braun",
+        yellow: "Gelb",
+        green: "Grün",
+        turquoise: "Türkis",
+        blue: "Blau",
+        purple: "Violett",
+        pink: "Rosa",
+      },
       flagAlt: "Zu erratende Flagge",
       livesLabel: "Verbleibende Leben: {count}",
       continents: {
@@ -118,7 +138,23 @@
       galleryTitle: "All flags (debug)",
       galleryHint: "Flag, pie, squares and percentages for all 197 countries.",
       galleryFilterLabel: "Continent",
+      galleryColorLabel: "Colors",
       allContinents: "All",
+      onlySelectedColors: "Only selected colors",
+      colorFamilies: {
+        black: "Black",
+        white: "White",
+        gray: "Gray",
+        red: "Red",
+        orange: "Orange",
+        brown: "Brown",
+        yellow: "Yellow",
+        green: "Green",
+        turquoise: "Turquoise",
+        blue: "Blue",
+        purple: "Purple",
+        pink: "Pink",
+      },
       flagAlt: "Flag to guess",
       livesLabel: "Lives remaining: {count}",
       continents: {
@@ -158,6 +194,8 @@
   const countryList = $("country-list");
   const galleryGrid = $("gallery-grid");
   const galleryFilter = $("gallery-filter");
+  const galleryColorFilter = $("gallery-color-filter");
+  const galleryColorOnly = $("gallery-color-only");
   const nextButton = $("next-button");
   const newHighscoreEl = $("new-highscore");
   const overScore = $("over-score");
@@ -181,6 +219,8 @@
   let gameMode = "flag";
   let galleryUrls = [];
   let galleryContinent = "all";
+  const selectedColorFamilies = new Set();
+  let galleryColorOnlyChecked = false;
 
   function loadSettings() {
     let stored = {};
@@ -369,6 +409,32 @@
         : STRINGS[settings.lang].continents[continent];
       button.setAttribute("aria-pressed", String(continent === galleryContinent));
     }
+    galleryColorFilter.setAttribute("aria-label", t("galleryColorLabel"));
+    galleryColorFilter.replaceChildren();
+    for (const family of COLOR_FAMILIES) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "color-chip";
+      button.dataset.colorFamily = family;
+      button.setAttribute("aria-pressed", String(selectedColorFamilies.has(family)));
+      const swatch = document.createElement("span");
+      swatch.className = `color-swatch color-${family}`;
+      swatch.setAttribute("aria-hidden", "true");
+      const label = document.createElement("span");
+      label.textContent = STRINGS[settings.lang].colorFamilies[family];
+      button.append(swatch, label);
+      galleryColorFilter.append(button);
+    }
+    galleryColorOnly.disabled = selectedColorFamilies.size === 0;
+    galleryColorOnly.checked = galleryColorOnlyChecked;
+  }
+
+  function colorFamiliesFor(country) {
+    const families = new Set();
+    for (const color of country.colors || []) {
+      families.add(Logic.colorFamily(color.hex));
+    }
+    return families;
   }
 
   function renderGallery() {
@@ -376,9 +442,18 @@
     galleryUrls = [];
     galleryGrid.replaceChildren();
     renderGalleryFilter();
-    const filtered = galleryContinent === "all"
+    let filtered = galleryContinent === "all"
       ? COUNTRIES
       : COUNTRIES.filter((country) => country.continent === galleryContinent);
+    if (selectedColorFamilies.size > 0) {
+      filtered = filtered.filter((country) => {
+        const families = colorFamiliesFor(country);
+        if (galleryColorOnlyChecked) {
+          return [...families].every((family) => selectedColorFamilies.has(family));
+        }
+        return [...families].some((family) => selectedColorFamilies.has(family));
+      });
+    }
     const sorted = filtered.slice().sort((a, b) =>
       a.name[settings.lang].localeCompare(b.name[settings.lang], settings.lang)
     );
@@ -833,6 +908,20 @@
     const button = event.target.closest("button[data-gallery-continent]");
     if (!button) return;
     galleryContinent = button.dataset.galleryContinent;
+    renderGallery();
+  });
+
+  galleryColorFilter.addEventListener("click", (event) => {
+    const button = event.target.closest("button[data-color-family]");
+    if (!button) return;
+    const family = button.dataset.colorFamily;
+    if (selectedColorFamilies.has(family)) selectedColorFamilies.delete(family);
+    else selectedColorFamilies.add(family);
+    renderGallery();
+  });
+
+  galleryColorOnly.addEventListener("change", () => {
+    galleryColorOnlyChecked = galleryColorOnly.checked;
     renderGallery();
   });
 

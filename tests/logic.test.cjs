@@ -80,6 +80,21 @@ test("groupByContinent keeps continent order and drops empty groups", () => {
   assert.deepEqual(groups[0].countries.map((c) => c.iso), ["DE", "AT", "GB"]);
 });
 
+test("colorFamily classifies flag colors into families", () => {
+  assert.equal(Logic.colorFamily("#000000"), "black");
+  assert.equal(Logic.colorFamily("#ffffff"), "white");
+  assert.equal(Logic.colorFamily("#808080"), "gray");
+  assert.equal(Logic.colorFamily("#ce1126"), "red");
+  assert.equal(Logic.colorFamily("#ff8200"), "orange");
+  assert.equal(Logic.colorFamily("#8f4620"), "brown");
+  assert.equal(Logic.colorFamily("#fcd116"), "yellow");
+  assert.equal(Logic.colorFamily("#00843d"), "green");
+  assert.equal(Logic.colorFamily("#00b5e2"), "turquoise");
+  assert.equal(Logic.colorFamily("#003893"), "blue");
+  assert.equal(Logic.colorFamily("#9063cd"), "purple");
+  assert.equal(Logic.colorFamily("#f15770"), "pink");
+});
+
 test("filterByRegions keeps only countries from selected continents", () => {
   assert.deepEqual(
     Logic.filterByRegions(COUNTRIES, ["Europe"]).map((country) => country.iso),

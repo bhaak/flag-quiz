@@ -29,7 +29,9 @@ Internetverbindung nötig.
   und Quadrate gleichzeitig sowie die Farbanteile in Prozent angezeigt; der
   Highscore wird nicht gespeichert.
 - Debug-Galerie: `index.html?debug=all` zeigt alle 197 Flaggen untereinander
-  mit Flagge, Kuchen, Quadraten, Prozentwerten und Kontinent-Filter.
+  mit Flagge, Kuchen, Quadraten, Prozentwerten, Kontinent-Filter und
+  Farbfamilien-Filter (Mehrfachauswahl; optional nur Flaggen aus den
+  ausgewählten Farbfamilien).
 
 ## Entwicklung
 

@@ -3,6 +3,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const vm = require("node:vm");
+const Logic = require("../src/logic.js");
 
 const ROOT = path.resolve(__dirname, "..");
 const countries = JSON.parse(fs.readFileSync(path.join(ROOT, "data", "countries.json"), "utf8"));
@@ -25,6 +26,7 @@ class FakeElement {
     this.textContent = "";
     this.hidden = false;
     this.disabled = false;
+    this.checked = false;
     this.value = "";
     this.open = false;
     this.src = "";
@@ -108,6 +110,7 @@ class FakeElement {
     if (selector === "button[data-mode]") return this.tagName === "BUTTON" && this.dataset.mode !== undefined;
     if (selector === "button[data-color-style]") return this.tagName === "BUTTON" && this.dataset.colorStyle !== undefined;
     if (selector === "button[data-gallery-continent]") return this.tagName === "BUTTON" && this.dataset.galleryContinent !== undefined;
+    if (selector === "button[data-color-family]") return this.tagName === "BUTTON" && this.dataset.colorFamily !== undefined;
     if (selector === "button.country") return this.tagName === "BUTTON" && this.classList.contains("country");
     return false;
   }
@@ -184,6 +187,7 @@ function createHarness(initialStorage = {}, search = "", random = null) {
     if (options.mode) element.dataset.mode = options.mode;
     if (options.colorStyle) element.dataset.colorStyle = options.colorStyle;
     if (options.galleryContinent) element.dataset.galleryContinent = options.galleryContinent;
+    if (options.colorFamily) element.dataset.colorFamily = options.colorFamily;
     all.push(element);
     if (id) byId.set(id, element);
     return element;
@@ -223,6 +227,8 @@ function createHarness(initialStorage = {}, search = "", random = null) {
   for (const continent of ["Europe", "Asia", "Africa", "North America", "South America", "Oceania"]) {
     galleryFilter.append(el("button", "", { galleryContinent: continent }));
   }
+  el("div", "gallery-color-filter");
+  el("input", "gallery-color-only");
   el("div", "gallery-grid");
   el("h1", "start-title", { i18n: "title" });
   el("input", "player-name");
@@ -738,6 +744,30 @@ test("gallery debug mode renders all flags with charts and percentages", () => {
   assert.equal(h.$("screen-gallery").hidden, false);
   assert.equal(h.$("gallery-grid").children.length, 197);
   assert.equal(allButton.textContent, "All");
+
+  const chip = (family) => h.$("gallery-color-filter").children.find((button) =>
+    button.dataset.colorFamily === family);
+  const familiesOf = (country) => new Set(country.colors.map((color) => Logic.colorFamily(color.hex)));
+  const redCount = countries.filter((country) => familiesOf(country).has("red")).length;
+  const redOrBlueCount = countries.filter((country) => {
+    const families = familiesOf(country);
+    return families.has("red") || families.has("blue");
+  }).length;
+  const onlyRedOrBlueCount = countries.filter((country) => {
+    const families = familiesOf(country);
+    return [...families].every((family) => family === "red" || family === "blue");
+  }).length;
+
+  assert.equal(h.$("gallery-color-filter").children.length, 12);
+  assert.equal(h.$("gallery-color-only").disabled, true);
+  h.click(chip("red"));
+  assert.equal(h.$("gallery-grid").children.length, redCount);
+  assert.equal(h.$("gallery-color-only").disabled, false);
+  h.click(chip("blue"));
+  assert.equal(h.$("gallery-grid").children.length, redOrBlueCount);
+  h.$("gallery-color-only").checked = true;
+  h.$("gallery-color-only").dispatch("change", { target: h.$("gallery-color-only") });
+  assert.equal(h.$("gallery-grid").children.length, onlyRedOrBlueCount);
 });
 
 test("legacy highscore migrates to a score entry for all regions", () => {
