@@ -34,8 +34,8 @@ PWA-Installation braucht aber die gehostete Version.
   Länderliste und Suche entfernt.
 - Modus, Darstellung, Regionen, Spielername, Scores, Sprache und Theme werden
   im `localStorage` gespeichert.
-- Das laufende Spiel lässt sich über „Spiel abbrechen“ in der oberen Leiste
-  beenden; die Runde wird nicht gespeichert.
+- Über den Spielernamen in der oberen Leiste lässt sich das laufende Spiel
+  mit Bestätigungsdialog abbrechen; die Runde wird nicht gespeichert.
 - Debug-Ansicht: `index.html?debug=1` öffnen. Im Spiel werden Flagge, Kuchen
   und Quadrate gleichzeitig sowie die Farbanteile in Prozent angezeigt; der
   Highscore wird nicht gespeichert.

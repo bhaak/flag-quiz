@@ -193,8 +193,7 @@ function createHarness(initialStorage = {}, search = "", random = null) {
     return element;
   }
 
-  const brand = el("div", "brand");
-  el("button", "abort-button", { hidden: true, i18n: "abortGame" });
+  const brand = el("button", "brand");
   const langSwitch = el("div", "lang-switch");
   langSwitch.append(el("button", "", { lang: "de" }), el("button", "", { lang: "en" }));
   const themeSwitch = el("div", "theme-switch");
@@ -255,6 +254,9 @@ function createHarness(initialStorage = {}, search = "", random = null) {
   el("button", "again-button", { i18n: "playAgain" });
   el("button", "home-button", { i18n: "home" });
   el("dialog", "credits-dialog");
+  el("dialog", "abort-dialog");
+  el("button", "abort-cancel");
+  el("button", "abort-confirm");
   el("button", "credits-close");
   el("p", "credits-intro");
   el("p", "oman-credit");
@@ -354,7 +356,7 @@ test("app starts on start screen with system defaults", () => {
   assert.equal(h.context.document.documentElement.lang, "de");
   assert.equal(h.$("start-button").textContent, "Spiel starten");
   assert.equal(h.$("start-button").disabled, true);
-  assert.equal(h.$("abort-button").hidden, true);
+  assert.equal(h.$("brand").disabled, true);
   assert.equal(h.$("scoreboard").hidden, true);
   assert.equal(h.regionSwitch.children.length, 6);
   assert.equal(
@@ -472,17 +474,29 @@ test("full round flow: search, correct answer, wrong answer, game over", () => {
   assert.equal(h.$("brand").textContent, "Flaggen-Quiz");
 });
 
-test("abort button returns to start without saving the round", () => {
+test("aborting via player name asks for confirmation and discards the round", () => {
   const h = createHarness();
   startGame(h);
-  assert.equal(h.$("abort-button").hidden, false);
+  assert.equal(h.$("brand").textContent, "Spieler: Anna");
+  assert.equal(h.$("brand").disabled, false);
+  assert.equal(h.$("brand").classList.contains("abortable"), true);
   const current = h.currentCountry();
   h.click(h.listButtons().find((button) => button.dataset.iso === current.iso));
-  h.click(h.$("abort-button"));
+
+  h.click(h.$("brand"));
+  assert.equal(h.$("abort-dialog").open, true);
+  assert.equal(h.$("screen-game").hidden, false);
+  h.click(h.$("abort-cancel"));
+  assert.equal(h.$("abort-dialog").open, false);
+  assert.equal(h.$("screen-game").hidden, false);
+
+  h.click(h.$("brand"));
+  h.click(h.$("abort-confirm"));
+  assert.equal(h.$("abort-dialog").open, false);
   assert.equal(h.$("screen-start").hidden, false);
   assert.equal(h.$("screen-game").hidden, true);
-  assert.equal(h.$("abort-button").hidden, true);
   assert.equal(h.$("brand").textContent, "Flaggen-Quiz");
+  assert.equal(h.$("brand").disabled, true);
   const saved = JSON.parse(h.storage.get("flaggen-quiz"));
   assert.equal(saved.scores["flag:all"], undefined);
 });

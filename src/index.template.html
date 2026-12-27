@@ -30,9 +30,8 @@
 </head>
 <body>
   <header class="topbar">
-    <div class="brand" id="brand">Flaggen-Quiz</div>
+    <button type="button" class="brand" id="brand">Flaggen-Quiz</button>
     <div class="controls">
-      <button type="button" id="abort-button" class="link" data-i18n="abortGame" hidden>Abbrechen</button>
       <div class="segmented" id="lang-switch" role="group" aria-label="Sprache">
         <button type="button" data-lang="de">DE</button>
         <button type="button" data-lang="en">EN</button>
@@ -180,6 +179,15 @@
       <summary id="sources-summary"></summary>
       <ul id="credits-list" class="credits-list"></ul>
     </details>
+  </dialog>
+
+  <dialog id="abort-dialog" class="credits-dialog abort-dialog">
+    <h2 data-i18n="abortTitle"></h2>
+    <p data-i18n="abortConfirm"></p>
+    <div class="dialog-actions">
+      <button type="button" id="abort-cancel" class="link" data-i18n="abortKeepPlaying"></button>
+      <button type="button" id="abort-confirm" class="primary" data-i18n="abortGame"></button>
+    </div>
   </dialog>
 
   <script>

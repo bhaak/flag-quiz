@@ -42,8 +42,8 @@ steht im Datensatz.
 4. **Score:** 10 Punkte mal Multiplikator. Der Multiplikator steigt alle drei
    richtigen Antworten (x1, x2, x3, ...).
 5. **Ende:** Bei 0 Leben zeigt der Game-Over-Bildschirm Score, beste Streak,
-   Highscore und Neustart. Über „Spiel abbrechen“ in der oberen Leiste kann
-   eine laufende Runde jederzeit ohne Speicherung beendet werden.
+   Highscore und Neustart. Über den Spielernamen in der oberen Leiste lässt
+   sich eine laufende Runde nach Bestätigung ohne Speicherung abbrechen.
 
 ## Oberfläche
 

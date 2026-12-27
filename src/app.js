@@ -17,6 +17,9 @@
       tagline: "Erkennst du die Flagge? Wähle das passende Land aus der Liste.",
       start: "Spiel starten",
       abortGame: "Spiel abbrechen",
+      abortTitle: "Spiel abbrechen?",
+      abortConfirm: "Wirklich abbrechen und zum Start-Bildschirm zurückkehren? Der aktuelle Fortschritt wird nicht gespeichert.",
+      abortKeepPlaying: "Weiterspielen",
       credits: "Credits",
       highscore: "Highscore",
       lives: "Leben",
@@ -94,6 +97,9 @@
       tagline: "Do you recognize the flag? Pick the matching country from the list.",
       start: "Start game",
       abortGame: "Abort game",
+      abortTitle: "Abort game?",
+      abortConfirm: "Really abort and return to the start screen? Current progress will not be saved.",
+      abortKeepPlaying: "Keep playing",
       credits: "Credits",
       highscore: "High score",
       lives: "Lives",
@@ -171,7 +177,6 @@
   const $ = (id) => document.getElementById(id);
 
   const brand = $("brand");
-  const abortButton = $("abort-button");
   const langSwitch = $("lang-switch");
   const themeSwitch = $("theme-switch");
   const regionSwitch = $("region-options");
@@ -205,6 +210,9 @@
   const againButton = $("again-button");
   const homeButton = $("home-button");
   const creditsDialog = $("credits-dialog");
+  const abortDialog = $("abort-dialog");
+  const abortCancel = $("abort-cancel");
+  const abortConfirm = $("abort-confirm");
   const creditsClose = $("credits-close");
   const creditsIntro = $("credits-intro");
   const omanCredit = $("oman-credit");
@@ -359,9 +367,14 @@
   }
 
   function renderBrand() {
-    brand.textContent = currentScreen === "game"
+    const playing = currentScreen === "game";
+    brand.textContent = playing
       ? t("playingAs", { name: settings.player })
       : t("title");
+    brand.disabled = !playing;
+    brand.setAttribute("title", playing ? t("abortGame") : "");
+    if (playing) brand.classList.add("abortable");
+    else brand.classList.remove("abortable");
   }
 
   function applyLanguage() {
@@ -489,7 +502,6 @@
     for (const section of document.querySelectorAll(".screen")) {
       section.hidden = section.id !== "screen-" + name;
     }
-    abortButton.hidden = name !== "game";
     renderBrand();
     if (name === "start") renderStart();
     if (name === "gallery") renderGallery();
@@ -763,6 +775,15 @@
     renderRound();
   }
 
+  function openAbortDialog() {
+    if (currentScreen !== "game") return;
+    if (typeof abortDialog.showModal === "function") {
+      if (!abortDialog.open) abortDialog.showModal();
+    } else {
+      abortDialog.setAttribute("open", "");
+    }
+  }
+
   function abortGame() {
     if (currentScreen !== "game") return;
     game = null;
@@ -952,7 +973,15 @@
     startButton.disabled = !settings.player;
   });
 
-  abortButton.addEventListener("click", abortGame);
+  brand.addEventListener("click", openAbortDialog);
+  abortCancel.addEventListener("click", () => abortDialog.close());
+  abortConfirm.addEventListener("click", () => {
+    abortDialog.close();
+    abortGame();
+  });
+  abortDialog.addEventListener("click", (event) => {
+    if (event.target === abortDialog) abortDialog.close();
+  });
   startButton.addEventListener("click", startGame);
   againButton.addEventListener("click", startGame);
   homeButton.addEventListener("click", () => showScreen("start"));
