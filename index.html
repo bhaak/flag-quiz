@@ -736,6 +736,17 @@ a:focus-visible {
   font-size: 1.6rem;
 }
 
+.gallery-filter {
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-top: 10px;
+  border-radius: 14px;
+}
+
+.gallery-filter button {
+  border-radius: 10px;
+}
+
 .gallery-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
@@ -965,6 +976,15 @@ a:focus-visible {
       <div class="gallery-head">
         <h1 data-i18n="galleryTitle"></h1>
         <p class="tagline" data-i18n="galleryHint"></p>
+        <div class="segmented gallery-filter" id="gallery-filter" role="group" aria-label="Kontinent">
+          <button type="button" data-gallery-continent="all">Alle</button>
+          <button type="button" data-gallery-continent="Europe">Europa</button>
+          <button type="button" data-gallery-continent="Asia">Asien</button>
+          <button type="button" data-gallery-continent="Africa">Afrika</button>
+          <button type="button" data-gallery-continent="North America">Nordamerika</button>
+          <button type="button" data-gallery-continent="South America">Südamerika</button>
+          <button type="button" data-gallery-continent="Oceania">Ozeanien</button>
+        </div>
       </div>
       <div id="gallery-grid" class="gallery-grid"></div>
     </section>
@@ -1227,6 +1247,8 @@ if (typeof module !== "undefined" && module.exports) {
       colorAlt: "Farben der Flagge",
       galleryTitle: "Alle Flaggen (Debug)",
       galleryHint: "Flagge, Kuchen, Quadrate und Prozentwerte aller 197 Länder.",
+      galleryFilterLabel: "Kontinent",
+      allContinents: "Alle",
       flagAlt: "Zu erratende Flagge",
       livesLabel: "Verbleibende Leben: {count}",
       continents: {
@@ -1286,6 +1308,8 @@ if (typeof module !== "undefined" && module.exports) {
       colorAlt: "Flag colors",
       galleryTitle: "All flags (debug)",
       galleryHint: "Flag, pie, squares and percentages for all 197 countries.",
+      galleryFilterLabel: "Continent",
+      allContinents: "All",
       flagAlt: "Flag to guess",
       livesLabel: "Lives remaining: {count}",
       continents: {
@@ -1324,6 +1348,7 @@ if (typeof module !== "undefined" && module.exports) {
   const search = $("search");
   const countryList = $("country-list");
   const galleryGrid = $("gallery-grid");
+  const galleryFilter = $("gallery-filter");
   const nextButton = $("next-button");
   const newHighscoreEl = $("new-highscore");
   const overScore = $("over-score");
@@ -1346,6 +1371,7 @@ if (typeof module !== "undefined" && module.exports) {
   let gameHighscoreKey = "";
   let gameMode = "flag";
   let galleryUrls = [];
+  let galleryContinent = "all";
 
   function loadSettings() {
     let stored = {};
@@ -1525,11 +1551,26 @@ if (typeof module !== "undefined" && module.exports) {
     if (currentScreen === "gallery") renderGallery();
   }
 
+  function renderGalleryFilter() {
+    galleryFilter.setAttribute("aria-label", t("galleryFilterLabel"));
+    for (const button of galleryFilter.querySelectorAll("button[data-gallery-continent]")) {
+      const continent = button.dataset.galleryContinent;
+      button.textContent = continent === "all"
+        ? t("allContinents")
+        : STRINGS[settings.lang].continents[continent];
+      button.setAttribute("aria-pressed", String(continent === galleryContinent));
+    }
+  }
+
   function renderGallery() {
     for (const url of galleryUrls) URL.revokeObjectURL(url);
     galleryUrls = [];
     galleryGrid.replaceChildren();
-    const sorted = COUNTRIES.slice().sort((a, b) =>
+    renderGalleryFilter();
+    const filtered = galleryContinent === "all"
+      ? COUNTRIES
+      : COUNTRIES.filter((country) => country.continent === galleryContinent);
+    const sorted = filtered.slice().sort((a, b) =>
       a.name[settings.lang].localeCompare(b.name[settings.lang], settings.lang)
     );
     for (const country of sorted) {
@@ -1977,6 +2018,13 @@ if (typeof module !== "undefined" && module.exports) {
     settings.colorStyle = button.dataset.colorStyle;
     saveSettings();
     applyModeSettings();
+  });
+
+  galleryFilter.addEventListener("click", (event) => {
+    const button = event.target.closest("button[data-gallery-continent]");
+    if (!button) return;
+    galleryContinent = button.dataset.galleryContinent;
+    renderGallery();
   });
 
   playerNameInput.addEventListener("input", () => {

@@ -107,6 +107,7 @@ class FakeElement {
     if (selector === "button[data-continent]") return this.tagName === "BUTTON" && this.dataset.continent !== undefined;
     if (selector === "button[data-mode]") return this.tagName === "BUTTON" && this.dataset.mode !== undefined;
     if (selector === "button[data-color-style]") return this.tagName === "BUTTON" && this.dataset.colorStyle !== undefined;
+    if (selector === "button[data-gallery-continent]") return this.tagName === "BUTTON" && this.dataset.galleryContinent !== undefined;
     if (selector === "button.country") return this.tagName === "BUTTON" && this.classList.contains("country");
     return false;
   }
@@ -182,6 +183,7 @@ function createHarness(initialStorage = {}, search = "", random = null) {
     if (options.continent) element.dataset.continent = options.continent;
     if (options.mode) element.dataset.mode = options.mode;
     if (options.colorStyle) element.dataset.colorStyle = options.colorStyle;
+    if (options.galleryContinent) element.dataset.galleryContinent = options.galleryContinent;
     all.push(element);
     if (id) byId.set(id, element);
     return element;
@@ -216,6 +218,11 @@ function createHarness(initialStorage = {}, search = "", random = null) {
   el("section", "screen-game", { className: "screen", hidden: true });
   el("section", "screen-gallery", { className: "screen", hidden: true });
   el("section", "screen-over", { className: "screen", hidden: true });
+  const galleryFilter = el("div", "gallery-filter");
+  galleryFilter.append(el("button", "", { galleryContinent: "all" }));
+  for (const continent of ["Europe", "Asia", "Africa", "North America", "South America", "Oceania"]) {
+    galleryFilter.append(el("button", "", { galleryContinent: continent }));
+  }
   el("div", "gallery-grid");
   el("h1", "start-title", { i18n: "title" });
   el("input", "player-name");
@@ -716,9 +723,21 @@ test("gallery debug mode renders all flags with charts and percentages", () => {
   assert.match(charts.innerHTML, /class="debug-values"/);
   assert.match(charts.innerHTML, /\d+[,.]\d %/);
 
+  const europeCount = countries.filter((country) => country.continent === "Europe").length;
+  const europeButton = h.$("gallery-filter").children.find((button) =>
+    button.dataset.galleryContinent === "Europe");
+  h.click(europeButton);
+  assert.equal(h.$("gallery-grid").children.length, europeCount);
+  assert.equal(europeButton.getAttribute("aria-pressed"), "true");
+  const allButton = h.$("gallery-filter").children.find((button) =>
+    button.dataset.galleryContinent === "all");
+  h.click(allButton);
+  assert.equal(h.$("gallery-grid").children.length, 197);
+
   h.click(h.langSwitch.children[1]);
   assert.equal(h.$("screen-gallery").hidden, false);
   assert.equal(h.$("gallery-grid").children.length, 197);
+  assert.equal(allButton.textContent, "All");
 });
 
 test("legacy highscore migrates to a score entry for all regions", () => {

@@ -56,6 +56,8 @@
       colorAlt: "Farben der Flagge",
       galleryTitle: "Alle Flaggen (Debug)",
       galleryHint: "Flagge, Kuchen, Quadrate und Prozentwerte aller 197 Länder.",
+      galleryFilterLabel: "Kontinent",
+      allContinents: "Alle",
       flagAlt: "Zu erratende Flagge",
       livesLabel: "Verbleibende Leben: {count}",
       continents: {
@@ -115,6 +117,8 @@
       colorAlt: "Flag colors",
       galleryTitle: "All flags (debug)",
       galleryHint: "Flag, pie, squares and percentages for all 197 countries.",
+      galleryFilterLabel: "Continent",
+      allContinents: "All",
       flagAlt: "Flag to guess",
       livesLabel: "Lives remaining: {count}",
       continents: {
@@ -153,6 +157,7 @@
   const search = $("search");
   const countryList = $("country-list");
   const galleryGrid = $("gallery-grid");
+  const galleryFilter = $("gallery-filter");
   const nextButton = $("next-button");
   const newHighscoreEl = $("new-highscore");
   const overScore = $("over-score");
@@ -175,6 +180,7 @@
   let gameHighscoreKey = "";
   let gameMode = "flag";
   let galleryUrls = [];
+  let galleryContinent = "all";
 
   function loadSettings() {
     let stored = {};
@@ -354,11 +360,26 @@
     if (currentScreen === "gallery") renderGallery();
   }
 
+  function renderGalleryFilter() {
+    galleryFilter.setAttribute("aria-label", t("galleryFilterLabel"));
+    for (const button of galleryFilter.querySelectorAll("button[data-gallery-continent]")) {
+      const continent = button.dataset.galleryContinent;
+      button.textContent = continent === "all"
+        ? t("allContinents")
+        : STRINGS[settings.lang].continents[continent];
+      button.setAttribute("aria-pressed", String(continent === galleryContinent));
+    }
+  }
+
   function renderGallery() {
     for (const url of galleryUrls) URL.revokeObjectURL(url);
     galleryUrls = [];
     galleryGrid.replaceChildren();
-    const sorted = COUNTRIES.slice().sort((a, b) =>
+    renderGalleryFilter();
+    const filtered = galleryContinent === "all"
+      ? COUNTRIES
+      : COUNTRIES.filter((country) => country.continent === galleryContinent);
+    const sorted = filtered.slice().sort((a, b) =>
       a.name[settings.lang].localeCompare(b.name[settings.lang], settings.lang)
     );
     for (const country of sorted) {
@@ -806,6 +827,13 @@
     settings.colorStyle = button.dataset.colorStyle;
     saveSettings();
     applyModeSettings();
+  });
+
+  galleryFilter.addEventListener("click", (event) => {
+    const button = event.target.closest("button[data-gallery-continent]");
+    if (!button) return;
+    galleryContinent = button.dataset.galleryContinent;
+    renderGallery();
   });
 
   playerNameInput.addEventListener("input", () => {
