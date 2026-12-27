@@ -92,7 +92,7 @@ test("colorFamily classifies flag colors into families", () => {
   assert.equal(Logic.colorFamily("#00b5e2"), "turquoise");
   assert.equal(Logic.colorFamily("#003893"), "blue");
   assert.equal(Logic.colorFamily("#9063cd"), "purple");
-  assert.equal(Logic.colorFamily("#f15770"), "pink");
+  assert.equal(Logic.colorFamily("#f15770"), "red");
 });
 
 test("filterByRegions keeps only countries from selected continents", () => {

@@ -4,7 +4,7 @@
   const STORAGE_KEY = "flaggen-quiz";
   const COLOR_FAMILIES = [
     "black", "white", "gray", "red", "orange", "brown",
-    "yellow", "green", "turquoise", "blue", "purple", "pink",
+    "yellow", "green", "turquoise", "blue", "purple",
   ];
   const DEBUG = typeof location !== "undefined"
     && /(?:^|[?&#])debug(?:=(?:1|true|on))?(?:&|$)/.test(location.search + location.hash);
@@ -76,7 +76,6 @@
         turquoise: "Türkis",
         blue: "Blau",
         purple: "Violett",
-        pink: "Rosa",
       },
       flagAlt: "Zu erratende Flagge",
       livesLabel: "Verbleibende Leben: {count}",
@@ -153,7 +152,6 @@
         turquoise: "Turquoise",
         blue: "Blue",
         purple: "Purple",
-        pink: "Pink",
       },
       flagAlt: "Flag to guess",
       livesLabel: "Lives remaining: {count}",

@@ -70,15 +70,14 @@ const Logic = (() => {
     if (hue >= 10 && hue <= 55 && (value < 0.62 || (saturation < 0.55 && value < 0.82))) {
       return "brown";
     }
-    if (hue >= 330 && value >= 0.75 && saturation < 0.75) return "pink";
-    if (hue < 15 || hue >= 345) return "red";
+    if (hue < 15 || hue >= 330) return "red";
     if (hue < 40) return "orange";
     if (hue < 68) return "yellow";
     if (hue < 165) return "green";
     if (hue < 195) return "turquoise";
     if (hue < 255) return "blue";
     if (hue < 300) return "purple";
-    return "pink";
+    return "red";
   }
 
   function filterByRegions(countries, regions) {

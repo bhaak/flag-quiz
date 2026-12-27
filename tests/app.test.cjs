@@ -758,7 +758,7 @@ test("gallery debug mode renders all flags with charts and percentages", () => {
     return [...families].every((family) => family === "red" || family === "blue");
   }).length;
 
-  assert.equal(h.$("gallery-color-filter").children.length, 12);
+  assert.equal(h.$("gallery-color-filter").children.length, 11);
   assert.equal(h.$("gallery-color-only").disabled, true);
   h.click(chip("red"));
   assert.equal(h.$("gallery-grid").children.length, redCount);

@@ -794,7 +794,6 @@ a:focus-visible {
 .color-turquoise { background: #00b5e2; }
 .color-blue { background: #003893; }
 .color-purple { background: #9063cd; }
-.color-pink { background: #f15770; }
 
 .color-only {
   display: inline-flex;
@@ -1170,15 +1169,14 @@ const Logic = (() => {
     if (hue >= 10 && hue <= 55 && (value < 0.62 || (saturation < 0.55 && value < 0.82))) {
       return "brown";
     }
-    if (hue >= 330 && value >= 0.75 && saturation < 0.75) return "pink";
-    if (hue < 15 || hue >= 345) return "red";
+    if (hue < 15 || hue >= 330) return "red";
     if (hue < 40) return "orange";
     if (hue < 68) return "yellow";
     if (hue < 165) return "green";
     if (hue < 195) return "turquoise";
     if (hue < 255) return "blue";
     if (hue < 300) return "purple";
-    return "pink";
+    return "red";
   }
 
   function filterByRegions(countries, regions) {
@@ -1301,7 +1299,7 @@ if (typeof module !== "undefined" && module.exports) {
   const STORAGE_KEY = "flaggen-quiz";
   const COLOR_FAMILIES = [
     "black", "white", "gray", "red", "orange", "brown",
-    "yellow", "green", "turquoise", "blue", "purple", "pink",
+    "yellow", "green", "turquoise", "blue", "purple",
   ];
   const DEBUG = typeof location !== "undefined"
     && /(?:^|[?&#])debug(?:=(?:1|true|on))?(?:&|$)/.test(location.search + location.hash);
@@ -1373,7 +1371,6 @@ if (typeof module !== "undefined" && module.exports) {
         turquoise: "Türkis",
         blue: "Blau",
         purple: "Violett",
-        pink: "Rosa",
       },
       flagAlt: "Zu erratende Flagge",
       livesLabel: "Verbleibende Leben: {count}",
@@ -1450,7 +1447,6 @@ if (typeof module !== "undefined" && module.exports) {
         turquoise: "Turquoise",
         blue: "Blue",
         purple: "Purple",
-        pink: "Pink",
       },
       flagAlt: "Flag to guess",
       livesLabel: "Lives remaining: {count}",
