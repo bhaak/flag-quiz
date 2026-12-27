@@ -296,10 +296,21 @@ a:focus-visible {
   font-variant-numeric: tabular-nums;
 }
 
-.version {
+.title-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.title-row h1 {
   margin: 0;
+}
+
+.version {
   color: var(--muted);
-  font-size: 0.75rem;
+  font-size: 0.9rem;
   letter-spacing: 0.04em;
 }
 

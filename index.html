@@ -323,10 +323,21 @@ a:focus-visible {
   font-variant-numeric: tabular-nums;
 }
 
-.version {
+.title-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.title-row h1 {
   margin: 0;
+}
+
+.version {
   color: var(--muted);
-  font-size: 0.75rem;
+  font-size: 0.9rem;
   letter-spacing: 0.04em;
 }
 
@@ -1006,7 +1017,10 @@ a:focus-visible {
   <main id="app">
     <section id="screen-start" class="screen">
       <div class="hero">
-        <h1 id="start-title" data-i18n="title">Flaggen-Quiz</h1>
+        <div class="title-row">
+          <h1 id="start-title" data-i18n="title">Flaggen-Quiz</h1>
+          <span class="version">v1.0</span>
+        </div>
         <p class="tagline" data-i18n="tagline"></p>
         <div class="name-field">
           <label class="option-label" for="player-name" data-i18n="playerNameLabel"></label>
@@ -1043,7 +1057,6 @@ a:focus-visible {
           <ol class="score-list" id="score-list"></ol>
         </div>
         <button type="button" id="credits-button" class="link" data-i18n="credits"></button>
-        <p class="version">v1.0</p>
       </div>
     </section>
 
