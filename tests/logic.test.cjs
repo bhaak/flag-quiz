@@ -90,6 +90,7 @@ test("colorFamily classifies flag colors into families", () => {
   assert.equal(Logic.colorFamily("#fcd116"), "yellow");
   assert.equal(Logic.colorFamily("#00843d"), "green");
   assert.equal(Logic.colorFamily("#00b5e2"), "turquoise");
+  assert.equal(Logic.colorFamily("#74acdf"), "turquoise");
   assert.equal(Logic.colorFamily("#003893"), "blue");
   assert.equal(Logic.colorFamily("#9063cd"), "purple");
   assert.equal(Logic.colorFamily("#f15770"), "red");

@@ -791,7 +791,7 @@ a:focus-visible {
 .color-brown { background: #8f4620; }
 .color-yellow { background: #fcd116; }
 .color-green { background: #00843d; }
-.color-turquoise { background: #00b5e2; }
+.color-turquoise { background: linear-gradient(90deg, #00b5e2 50%, #74acdf 50%); }
 .color-blue { background: #003893; }
 .color-purple { background: #9063cd; }
 
@@ -1174,7 +1174,12 @@ const Logic = (() => {
     if (hue < 68) return "yellow";
     if (hue < 165) return "green";
     if (hue < 195) return "turquoise";
-    if (hue < 255) return "blue";
+    if (hue < 255) {
+      if ((hue < 205 && value >= 0.75) || (saturation < 0.8 && value >= 0.7)) {
+        return "turquoise";
+      }
+      return "blue";
+    }
     if (hue < 300) return "purple";
     return "red";
   }
@@ -1368,7 +1373,7 @@ if (typeof module !== "undefined" && module.exports) {
         brown: "Braun",
         yellow: "Gelb",
         green: "Grün",
-        turquoise: "Türkis",
+        turquoise: "Türkis/Hellblau",
         blue: "Blau",
         purple: "Violett",
       },
@@ -1444,7 +1449,7 @@ if (typeof module !== "undefined" && module.exports) {
         brown: "Brown",
         yellow: "Yellow",
         green: "Green",
-        turquoise: "Turquoise",
+        turquoise: "Turquoise/Light blue",
         blue: "Blue",
         purple: "Purple",
       },

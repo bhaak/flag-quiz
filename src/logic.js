@@ -75,7 +75,12 @@ const Logic = (() => {
     if (hue < 68) return "yellow";
     if (hue < 165) return "green";
     if (hue < 195) return "turquoise";
-    if (hue < 255) return "blue";
+    if (hue < 255) {
+      if ((hue < 205 && value >= 0.75) || (saturation < 0.8 && value >= 0.7)) {
+        return "turquoise";
+      }
+      return "blue";
+    }
     if (hue < 300) return "purple";
     return "red";
   }

@@ -772,7 +772,7 @@ a:focus-visible {
 .color-brown { background: #8f4620; }
 .color-yellow { background: #fcd116; }
 .color-green { background: #00843d; }
-.color-turquoise { background: #00b5e2; }
+.color-turquoise { background: linear-gradient(90deg, #00b5e2 50%, #74acdf 50%); }
 .color-blue { background: #003893; }
 .color-purple { background: #9063cd; }
 
