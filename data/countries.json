@@ -58,15 +58,15 @@
     "share": 0.2512
    },
    {
-    "hex": "#000000",
-    "share": 0.2496
-   },
-   {
     "hex": "#00843d",
     "share": 0.2496
    },
    {
     "hex": "#ffffff",
+    "share": 0.2496
+   },
+   {
+    "hex": "#000000",
     "share": 0.2496
    }
   ]
@@ -178,12 +178,12 @@
   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Flag_of_Armenia.svg",
   "colors": [
    {
-    "hex": "#0033a0",
-    "share": 0.3334
-   },
-   {
     "hex": "#d90012",
     "share": 0.3333
+   },
+   {
+    "hex": "#0033a0",
+    "share": 0.3334
    },
    {
     "hex": "#f2a800",
@@ -448,12 +448,12 @@
     "share": 0.3336
    },
    {
-    "hex": "#ef3340",
-    "share": 0.3337
-   },
-   {
     "hex": "#fdda25",
     "share": 0.3327
+   },
+   {
+    "hex": "#ef3340",
+    "share": 0.3337
    }
   ]
  },
@@ -504,15 +504,15 @@
   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Flag_of_Bulgaria.svg",
   "colors": [
    {
+    "hex": "#ffffff",
+    "share": 0.3333
+   },
+   {
     "hex": "#00966e",
     "share": 0.3334
    },
    {
     "hex": "#d62612",
-    "share": 0.3333
-   },
-   {
-    "hex": "#ffffff",
     "share": 0.3333
    }
   ]
@@ -662,16 +662,16 @@
   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Flag_of_Bolivia.svg",
   "colors": [
    {
-    "hex": "#007934",
-    "share": 0.3334
-   },
-   {
     "hex": "#d52b1e",
     "share": 0.3333
    },
    {
     "hex": "#f9e300",
     "share": 0.3333
+   },
+   {
+    "hex": "#007934",
+    "share": 0.3334
    }
   ]
  },
@@ -862,16 +862,16 @@
     "share": 0.0175
    },
    {
-    "hex": "#ffe682",
-    "share": 0.0034
-   },
-   {
     "hex": "#ad7d5a",
     "share": 0.0027
    },
    {
     "hex": "#653024",
     "share": 0.0024
+   },
+   {
+    "hex": "#ffe682",
+    "share": 0.0034
    },
    {
     "hex": "#9dc9e2",
@@ -963,11 +963,11 @@
     "share": 0.2172
    },
    {
-    "hex": "#289728",
+    "hex": "#ffffff",
     "share": 0.2088
    },
    {
-    "hex": "#ffffff",
+    "hex": "#289728",
     "share": 0.2088
    },
    {
@@ -1001,12 +1001,12 @@
   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Flag_of_the_Republic_of_the_Congo.svg",
   "colors": [
    {
-    "hex": "#dc241f",
-    "share": 0.3339
-   },
-   {
     "hex": "#009739",
     "share": 0.3338
+   },
+   {
+    "hex": "#dc241f",
+    "share": 0.3339
    },
    {
     "hex": "#ffd100",
@@ -1067,16 +1067,16 @@
   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Flag_of_C%C3%B4te_d%27Ivoire.svg",
   "colors": [
    {
-    "hex": "#009a44",
-    "share": 0.3336
-   },
-   {
     "hex": "#ff8200",
     "share": 0.3337
    },
    {
     "hex": "#ffffff",
     "share": 0.3327
+   },
+   {
+    "hex": "#009a44",
+    "share": 0.3336
    }
   ]
  },
@@ -1345,12 +1345,12 @@
   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Flag_of_the_Czech_Republic.svg",
   "colors": [
    {
-    "hex": "#d7141a",
-    "share": 0.3756
-   },
-   {
     "hex": "#ffffff",
     "share": 0.3754
+   },
+   {
+    "hex": "#d7141a",
+    "share": 0.3756
    },
    {
     "hex": "#11457e",
@@ -1587,16 +1587,16 @@
     "share": 0.0088
    },
    {
-    "hex": "#6dbe45",
-    "share": 0.0041
+    "hex": "#55bddc",
+    "share": 0.003
    },
    {
     "hex": "#557176",
     "share": 0.0033
    },
    {
-    "hex": "#55bddc",
-    "share": 0.003
+    "hex": "#6dbe45",
+    "share": 0.0041
    },
    {
     "hex": "#ffffff",
@@ -1629,12 +1629,12 @@
   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Flag_of_Estonia.svg",
   "colors": [
    {
-    "hex": "#000000",
-    "share": 0.3334
-   },
-   {
     "hex": "#0072ce",
     "share": 0.3333
+   },
+   {
+    "hex": "#000000",
+    "share": 0.3334
    },
    {
     "hex": "#ffffff",
@@ -1659,12 +1659,12 @@
   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Flag_of_Egypt.svg",
   "colors": [
    {
-    "hex": "#000000",
-    "share": 0.342
-   },
-   {
     "hex": "#ce1126",
     "share": 0.3421
+   },
+   {
+    "hex": "#000000",
+    "share": 0.342
    },
    {
     "hex": "#ffffff",
@@ -1697,11 +1697,11 @@
     "share": 0.4442
    },
    {
-    "hex": "#418fde",
+    "hex": "#43b02a",
     "share": 0.2563
    },
    {
-    "hex": "#43b02a",
+    "hex": "#418fde",
     "share": 0.2563
    },
    {
@@ -1897,12 +1897,12 @@
     "share": 0.3336
    },
    {
-    "hex": "#ce1126",
-    "share": 0.3337
-   },
-   {
     "hex": "#ffffff",
     "share": 0.3327
+   },
+   {
+    "hex": "#ce1126",
+    "share": 0.3337
    }
   ]
  },
@@ -1927,11 +1927,11 @@
     "share": 0.3334
    },
    {
-    "hex": "#3a75c4",
+    "hex": "#fcd116",
     "share": 0.3333
    },
    {
-    "hex": "#fcd116",
+    "hex": "#3a75c4",
     "share": 0.3333
    }
   ]
@@ -2046,12 +2046,12 @@
   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Flag_of_Ghana.svg",
   "colors": [
    {
-    "hex": "#006b3f",
-    "share": 0.3349
-   },
-   {
     "hex": "#ce1126",
     "share": 0.335
+   },
+   {
+    "hex": "#006b3f",
+    "share": 0.3349
    },
    {
     "hex": "#fcd116",
@@ -2080,12 +2080,12 @@
   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Flag_of_The_Gambia.svg",
   "colors": [
    {
-    "hex": "#3a7728",
-    "share": 0.3353
-   },
-   {
     "hex": "#ce1126",
     "share": 0.3354
+   },
+   {
+    "hex": "#3a7728",
+    "share": 0.3353
    },
    {
     "hex": "#0c1c8c",
@@ -2114,16 +2114,16 @@
   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Flag_of_Guinea.svg",
   "colors": [
    {
-    "hex": "#009460",
-    "share": 0.3336
-   },
-   {
     "hex": "#ce1126",
     "share": 0.3337
    },
    {
     "hex": "#fcd116",
     "share": 0.3327
+   },
+   {
+    "hex": "#009460",
+    "share": 0.3336
    }
   ]
  },
@@ -2424,16 +2424,16 @@
   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Flag_of_Hungary.svg",
   "colors": [
    {
-    "hex": "#477050",
-    "share": 0.3334
-   },
-   {
     "hex": "#ce2939",
     "share": 0.3333
    },
    {
     "hex": "#ffffff",
     "share": 0.3333
+   },
+   {
+    "hex": "#477050",
+    "share": 0.3334
    }
   ]
  },
@@ -2484,12 +2484,12 @@
     "share": 0.3336
    },
    {
-    "hex": "#ff883e",
-    "share": 0.3337
-   },
-   {
     "hex": "#ffffff",
     "share": 0.3327
+   },
+   {
+    "hex": "#ff883e",
+    "share": 0.3337
    }
   ]
  },
@@ -2536,12 +2536,12 @@
   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Flag_of_India.svg",
   "colors": [
    {
-    "hex": "#046a38",
-    "share": 0.3412
-   },
-   {
     "hex": "#ff6820",
     "share": 0.3413
+   },
+   {
+    "hex": "#046a38",
+    "share": 0.3412
    },
    {
     "hex": "#ffffff",
@@ -2570,11 +2570,11 @@
   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Flag_of_Iraq.svg",
   "colors": [
    {
-    "hex": "#000000",
+    "hex": "#cd1125",
     "share": 0.3372
    },
    {
-    "hex": "#cd1125",
+    "hex": "#000000",
     "share": 0.3372
    },
    {
@@ -2672,12 +2672,12 @@
     "share": 0.3336
    },
    {
-    "hex": "#ce2b37",
-    "share": 0.3337
-   },
-   {
     "hex": "#ffffff",
     "share": 0.3327
+   },
+   {
+    "hex": "#ce2b37",
+    "share": 0.3337
    }
   ]
  },
@@ -2912,12 +2912,12 @@
   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Flag_of_the_Comoros.svg",
   "colors": [
    {
-    "hex": "#003da5",
-    "share": 0.221
-   },
-   {
     "hex": "#ffd100",
     "share": 0.2209
+   },
+   {
+    "hex": "#003da5",
+    "share": 0.221
    },
    {
     "hex": "#009639",
@@ -3259,12 +3259,12 @@
     "share": 0.3303
    },
    {
-    "hex": "#eb7400",
-    "share": 0.1133
-   },
-   {
     "hex": "#00534e",
     "share": 0.1125
+   },
+   {
+    "hex": "#eb7400",
+    "share": 0.1133
    }
   ]
  },
@@ -3349,15 +3349,15 @@
   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Flag_of_Lithuania.svg",
   "colors": [
    {
+    "hex": "#fdb913",
+    "share": 0.3333
+   },
+   {
     "hex": "#006a44",
     "share": 0.3334
    },
    {
     "hex": "#c1272d",
-    "share": 0.3333
-   },
-   {
-    "hex": "#fdb913",
     "share": 0.3333
    }
   ]
@@ -3379,16 +3379,16 @@
   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Flag_of_Luxembourg.svg",
   "colors": [
    {
-    "hex": "#00a3e0",
-    "share": 0.3334
-   },
-   {
     "hex": "#ef3340",
     "share": 0.3333
    },
    {
     "hex": "#ffffff",
     "share": 0.3333
+   },
+   {
+    "hex": "#00a3e0",
+    "share": 0.3334
    }
   ]
  },
@@ -3439,11 +3439,11 @@
     "share": 0.4902
    },
    {
-    "hex": "#239e46",
+    "hex": "#e70013",
     "share": 0.2504
    },
    {
-    "hex": "#e70013",
+    "hex": "#239e46",
     "share": 0.2504
    },
    {
@@ -3525,12 +3525,12 @@
   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Flag_of_Moldova.svg",
   "colors": [
    {
-    "hex": "#cc092f",
-    "share": 0.3564
-   },
-   {
     "hex": "#0046ae",
     "share": 0.3553
+   },
+   {
+    "hex": "#cc092f",
+    "share": 0.3564
    },
    {
     "hex": "#ffd200",
@@ -3597,15 +3597,15 @@
   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Flag_of_Madagascar.svg",
   "colors": [
    {
+    "hex": "#ffffff",
+    "share": 0.3333
+   },
+   {
     "hex": "#00843d",
     "share": 0.3334
    },
    {
     "hex": "#f9423a",
-    "share": 0.3333
-   },
-   {
-    "hex": "#ffffff",
     "share": 0.3333
    }
   ]
@@ -3691,12 +3691,12 @@
     "share": 0.3336
    },
    {
-    "hex": "#ce1126",
-    "share": 0.3337
-   },
-   {
     "hex": "#fcd116",
     "share": 0.3327
+   },
+   {
+    "hex": "#ce1126",
+    "share": 0.3337
    }
   ]
  },
@@ -3841,7 +3841,7 @@
   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Flag_of_Mauritius.svg",
   "colors": [
    {
-    "hex": "#008658",
+    "hex": "#d01c1f",
     "share": 0.25
    },
    {
@@ -3849,11 +3849,11 @@
     "share": 0.25
    },
    {
-    "hex": "#d01c1f",
+    "hex": "#f7b718",
     "share": 0.25
    },
    {
-    "hex": "#f7b718",
+    "hex": "#008658",
     "share": 0.25
    }
   ]
@@ -3947,20 +3947,20 @@
     "share": 0.2891
    },
    {
-    "hex": "#9ca168",
-    "share": 0.0029
+    "hex": "#f9aa51",
+    "share": 0.002
    },
    {
-    "hex": "#4d2a15",
-    "share": 0.0028
+    "hex": "#9ca168",
+    "share": 0.0029
    },
    {
     "hex": "#8f4620",
     "share": 0.0023
    },
    {
-    "hex": "#f9aa51",
-    "share": 0.002
+    "hex": "#4d2a15",
+    "share": 0.0028
    }
   ]
  },
@@ -4181,16 +4181,16 @@
   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Flag_of_the_Netherlands.svg",
   "colors": [
    {
-    "hex": "#21468b",
-    "share": 0.3334
-   },
-   {
     "hex": "#ae1c28",
     "share": 0.3333
    },
    {
     "hex": "#ffffff",
     "share": 0.3333
+   },
+   {
+    "hex": "#21468b",
+    "share": 0.3334
    }
   ]
  },
@@ -4365,11 +4365,11 @@
     "share": 0.4708
    },
    {
-    "hex": "#da121a",
+    "hex": "#072357",
     "share": 0.2646
    },
    {
-    "hex": "#072357",
+    "hex": "#da121a",
     "share": 0.2646
    }
   ]
@@ -4451,11 +4451,11 @@
   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Flag_of_the_Philippines.svg",
   "colors": [
    {
-    "hex": "#ce1126",
+    "hex": "#0038a8",
     "share": 0.4005
    },
    {
-    "hex": "#0038a8",
+    "hex": "#ce1126",
     "share": 0.4005
    },
    {
@@ -4511,11 +4511,11 @@
   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Flag_of_Poland.svg",
   "colors": [
    {
-    "hex": "#dc143c",
+    "hex": "#ffffff",
     "share": 0.5
    },
    {
-    "hex": "#ffffff",
+    "hex": "#dc143c",
     "share": 0.5
    }
   ]
@@ -4699,12 +4699,12 @@
     "share": 0.3336
    },
    {
-    "hex": "#ce1126",
-    "share": 0.3337
-   },
-   {
     "hex": "#fcd116",
     "share": 0.3327
+   },
+   {
+    "hex": "#ce1126",
+    "share": 0.3337
    }
   ]
  },
@@ -4763,15 +4763,15 @@
   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Flag_of_Russia.svg",
   "colors": [
    {
+    "hex": "#ffffff",
+    "share": 0.3333
+   },
+   {
     "hex": "#0039a6",
     "share": 0.3334
    },
    {
     "hex": "#d52b1e",
-    "share": 0.3333
-   },
-   {
-    "hex": "#ffffff",
     "share": 0.3333
    }
   ]
@@ -4891,11 +4891,11 @@
     "share": 0.1677
    },
    {
-    "hex": "#007a33",
+    "hex": "#fed141",
     "share": 0.166
    },
    {
-    "hex": "#fed141",
+    "hex": "#007a33",
     "share": 0.166
    },
    {
@@ -4921,12 +4921,12 @@
   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Flag_of_Sudan.svg",
   "colors": [
    {
-    "hex": "#000000",
-    "share": 0.2968
-   },
-   {
     "hex": "#d21034",
     "share": 0.2966
+   },
+   {
+    "hex": "#000000",
+    "share": 0.2968
    },
    {
     "hex": "#ffffff",
@@ -5007,12 +5007,12 @@
   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Flag_of_Slovenia.svg",
   "colors": [
    {
-    "hex": "#ff0000",
-    "share": 0.3379
-   },
-   {
     "hex": "#0000ff",
     "share": 0.3377
+   },
+   {
+    "hex": "#ff0000",
+    "share": 0.3379
    },
    {
     "hex": "#ffffff",
@@ -5067,16 +5067,16 @@
   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Flag_of_Sierra_Leone.svg",
   "colors": [
    {
-    "hex": "#0072c6",
-    "share": 0.3334
-   },
-   {
     "hex": "#1eb53a",
     "share": 0.3333
    },
    {
     "hex": "#ffffff",
     "share": 0.3333
+   },
+   {
+    "hex": "#0072c6",
+    "share": 0.3334
    }
   ]
  },
@@ -5233,12 +5233,12 @@
   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Flag_of_South_Sudan.svg",
   "colors": [
    {
-    "hex": "#00914c",
-    "share": 0.263
-   },
-   {
     "hex": "#000000",
     "share": 0.2629
+   },
+   {
+    "hex": "#00914c",
+    "share": 0.263
    },
    {
     "hex": "#00b6f2",
@@ -5339,12 +5339,12 @@
   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Flag_of_Syria_(2025-).svg",
   "colors": [
    {
-    "hex": "#000000",
-    "share": 0.337
-   },
-   {
     "hex": "#007a3d",
     "share": 0.3369
+   },
+   {
+    "hex": "#000000",
+    "share": 0.337
    },
    {
     "hex": "#ffffff",
@@ -5419,12 +5419,12 @@
     "share": 0.3336
    },
    {
-    "hex": "#c60c30",
-    "share": 0.3337
-   },
-   {
     "hex": "#fecb00",
     "share": 0.3327
+   },
+   {
+    "hex": "#c60c30",
+    "share": 0.3337
    }
   ]
  },
@@ -5513,11 +5513,11 @@
     "share": 0.4138
    },
    {
-    "hex": "#197b30",
+    "hex": "#dc161d",
     "share": 0.2891
    },
    {
-    "hex": "#dc161d",
+    "hex": "#197b30",
     "share": 0.2891
    },
    {
@@ -6081,12 +6081,12 @@
   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Flag_of_Venezuela.svg",
   "colors": [
    {
-    "hex": "#cf142b",
-    "share": 0.3362
-   },
-   {
     "hex": "#ffcc00",
     "share": 0.3363
+   },
+   {
+    "hex": "#cf142b",
+    "share": 0.3362
    },
    {
     "hex": "#00247d",
@@ -6143,12 +6143,12 @@
   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Flag_of_Vanuatu.svg",
   "colors": [
    {
-    "hex": "#009543",
-    "share": 0.3214
-   },
-   {
     "hex": "#d21034",
     "share": 0.3212
+   },
+   {
+    "hex": "#009543",
+    "share": 0.3214
    },
    {
     "hex": "#000000",
@@ -6241,16 +6241,16 @@
   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Flag_of_Yemen.svg",
   "colors": [
    {
-    "hex": "#000000",
-    "share": 0.3334
-   },
-   {
     "hex": "#ce1126",
     "share": 0.3333
    },
    {
     "hex": "#ffffff",
     "share": 0.3333
+   },
+   {
+    "hex": "#000000",
+    "share": 0.3334
    }
   ]
  },
@@ -6321,12 +6321,12 @@
     "share": 0.0868
    },
    {
-    "hex": "#000000",
-    "share": 0.0771
-   },
-   {
     "hex": "#d40829",
     "share": 0.0764
+   },
+   {
+    "hex": "#000000",
+    "share": 0.0771
    }
   ]
  },

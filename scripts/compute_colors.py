@@ -16,6 +16,8 @@ Algorithm:
 - Clusters below 0.1 % of the opaque area are folded into the nearest major
   cluster, so the remaining shares sum to 100 %.
 - Store each major color as its most frequent exact pixel color plus share.
+- Equal-share colors are ordered like the flag pattern: top-to-bottom for
+  horizontal patterns, left-to-right for vertical patterns.
 """
 
 import json
@@ -36,6 +38,7 @@ WIDTH = 1000
 EDGE_DIFF = 32
 MERGE_DISTANCE = 48.0
 MIN_SHARE = 0.001
+TIE_TOLERANCE = 0.0015
 
 
 def distance(a, b):
@@ -55,7 +58,7 @@ def render(svg, tmp):
     return Image.open(png_path).convert("RGBA")
 
 
-def count_colors(image):
+def interior_pixels(image):
     arr = np.asarray(image.convert("RGBA"), dtype=np.int16)
     rgb = arr[:, :, :3]
     valid = arr[:, :, 3] >= 128
@@ -74,12 +77,65 @@ def count_colors(image):
     keep = valid & ~edge
     if not keep.any():
         keep = valid
-    pixels = rgb[keep]
+    ys, xs = np.nonzero(keep)
+    return rgb[ys, xs], xs, ys, width, height
+
+
+def count_colors(pixels):
     unique, counts = np.unique(pixels, axis=0, return_counts=True)
     return {
         (int(color[0]), int(color[1]), int(color[2])): int(count)
         for color, count in zip(unique, counts)
     }
+
+
+def spatial_stats(pixels, xs, ys, width, height, colors):
+    palette = np.array([
+        [int(color["hex"][1:3], 16), int(color["hex"][3:5], 16), int(color["hex"][5:7], 16)]
+        for color in colors
+    ], dtype=np.int32)
+    pixels = pixels.astype(np.int32)
+    nearest = np.zeros(len(pixels), dtype=np.int16)
+    best = np.full(len(pixels), np.iinfo(np.int64).max, dtype=np.int64)
+    for index, color in enumerate(palette):
+        diff = pixels - color
+        distance_sq = (diff * diff).sum(axis=1)
+        mask = distance_sq < best
+        best[mask] = distance_sq[mask]
+        nearest[mask] = index
+    stats = []
+    for index in range(len(colors)):
+        selected = nearest == index
+        if not selected.any():
+            stats.append((0.5, 0.5))
+            continue
+        stats.append((float(xs[selected].mean()) / width, float(ys[selected].mean()) / height))
+    return stats
+
+
+def order_colors(colors, stats):
+    if len(colors) <= 1:
+        return colors
+    mean_x = sum(color["share"] * stat[0] for color, stat in zip(colors, stats))
+    mean_y = sum(color["share"] * stat[1] for color, stat in zip(colors, stats))
+    var_x = sum(color["share"] * (stat[0] - mean_x) ** 2 for color, stat in zip(colors, stats))
+    var_y = sum(color["share"] * (stat[1] - mean_y) ** 2 for color, stat in zip(colors, stats))
+    axis = 1 if var_y >= var_x else 0
+    items = sorted(zip(colors, stats), key=lambda item: -item[0]["share"])
+    ordered = []
+    group = []
+    group_max = None
+    for item in items:
+        if group and group_max - item[0]["share"] <= TIE_TOLERANCE:
+            group.append(item)
+        else:
+            if group:
+                ordered.extend(sorted(group, key=lambda entry: (entry[1][axis], -entry[0]["share"])))
+            group = [item]
+            group_max = item[0]["share"]
+    if group:
+        ordered.extend(sorted(group, key=lambda entry: (entry[1][axis], -entry[0]["share"])))
+    return [item[0] for item in ordered]
 
 
 def quantize(counts):
@@ -146,7 +202,10 @@ def main():
         tmp = pathlib.Path(tmp_dir)
         for index, country in enumerate(countries, 1):
             image = render(country["svg"], tmp)
-            country["colors"] = quantize(count_colors(image))
+            pixels, xs, ys, width, height = interior_pixels(image)
+            colors = quantize(count_colors(pixels))
+            stats = spatial_stats(pixels, xs, ys, width, height, colors)
+            country["colors"] = order_colors(colors, stats)
             if index % 25 == 0 or index == len(countries):
                 print(f"{index}/{len(countries)}")
     DATA.write_text(

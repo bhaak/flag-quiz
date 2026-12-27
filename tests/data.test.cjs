@@ -39,6 +39,13 @@ test("every country has quantized color shares", () => {
   assert.equal(countries.find((country) => country.iso === "US").colors.length, 3);
 });
 
+test("equal-share colors follow the flag pattern order", () => {
+  const hexes = (iso) => countries.find((country) => country.iso === iso).colors.map((color) => color.hex);
+  assert.deepEqual(hexes("FR"), ["#002654", "#ffffff", "#ce1126"]);
+  assert.deepEqual(hexes("NL"), ["#ae1c28", "#ffffff", "#21468b"]);
+  assert.deepEqual(hexes("PL"), ["#ffffff", "#dc143c"]);
+});
+
 test("only Oman requires attribution", () => {
   const requiring = countries.filter((c) => c.attributionRequired).map((c) => c.iso);
   assert.deepEqual(requiring, ["OM"]);

@@ -15,7 +15,9 @@ Internetverbindung nötig.
 - Richtige Antwort: 10 Punkte mal Multiplikator.
 - Multiplikator steigt alle drei richtigen Antworten (x1, x2, x3, ...).
 - Zwei Modi: Flaggen erkennen oder Farbflächen der Flagge als Kuchen bzw.
-  10×10-Quadratraster mit vertikalen Feinanteilen erkennen.
+  10×10-Quadratraster mit vertikalen Feinanteilen erkennen. Bei gleichen
+  Farbanteilen folgt die Reihenfolge dem Flaggenmuster (horizontal oben→unten,
+  vertikal links→rechts).
 - Vor dem Start ist ein Spielername Pflicht und wird gespeichert.
 - Die Bestenliste zeigt pro Modus und Regionsauswahl den besten Score jedes
   Spielers, absteigend sortiert und ohne Datum.

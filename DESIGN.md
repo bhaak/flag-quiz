@@ -90,6 +90,9 @@ reduziert; alte Werte erhalten den Namen „Spieler“/„Player“.
 - Ähnliche Farben werden zusammengefasst; Cluster unter 0,1 % der Fläche gehen
   in die nächste Hauptfarbe ein. Übrig bleiben die Hauptfarben mit Anteilen,
   die zusammen 100 % ergeben.
+- Bei nahezu gleichen Anteilen (Toleranz 0,15 %) folgt die Reihenfolge dem
+  Flaggenmuster: bei horizontalen Mustern von oben nach unten, bei vertikalen
+  von links nach rechts.
 - Darstellung umschaltbar: Kuchendiagramm oder Quadratraster. Das Raster
   besteht aus 10×10 Makroquadraten (je 1 %). Jede Farbe bildet einen
   zusammenhängenden Block: volle 1-%-Quadrate, an Farbgrenzen Teilquadrate
