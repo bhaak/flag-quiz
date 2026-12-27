@@ -755,7 +755,7 @@ test("gallery debug mode renders all flags with charts and percentages", () => {
   }).length;
   const onlyRedOrBlueCount = countries.filter((country) => {
     const families = familiesOf(country);
-    return [...families].every((family) => family === "red" || family === "blue");
+    return families.size === 2 && families.has("red") && families.has("blue");
   }).length;
 
   assert.equal(h.$("gallery-color-filter").children.length, 11);
@@ -768,6 +768,18 @@ test("gallery debug mode renders all flags with charts and percentages", () => {
   h.$("gallery-color-only").checked = true;
   h.$("gallery-color-only").dispatch("change", { target: h.$("gallery-color-only") });
   assert.equal(h.$("gallery-grid").children.length, onlyRedOrBlueCount);
+});
+
+test("gallery color-only filter requires all selected colors and no others", () => {
+  const h = createHarness({}, "?debug=all");
+  const chip = (family) => h.$("gallery-color-filter").children.find((button) =>
+    button.dataset.colorFamily === family);
+  for (const family of ["black", "red", "yellow"]) h.click(chip(family));
+  h.$("gallery-color-only").checked = true;
+  h.$("gallery-color-only").dispatch("change", { target: h.$("gallery-color-only") });
+  const titles = h.$("gallery-grid").children.map((card) => card.children[0].textContent);
+  assert.ok(titles.some((title) => title.startsWith("DE ·")));
+  assert.ok(!titles.some((title) => title.startsWith("AL ·")));
 });
 
 test("legacy highscore migrates to a score entry for all regions", () => {

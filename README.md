@@ -30,8 +30,8 @@ Internetverbindung nötig.
   Highscore wird nicht gespeichert.
 - Debug-Galerie: `index.html?debug=all` zeigt alle 197 Flaggen untereinander
   mit Flagge, Kuchen, Quadraten, Prozentwerten, Kontinent-Filter und
-  Farbfamilien-Filter (Mehrfachauswahl; optional nur Flaggen aus den
-  ausgewählten Farbfamilien).
+  Farbfamilien-Filter (Mehrfachauswahl; optional nur Flaggen, die alle
+  ausgewählten Farbfamilien enthalten und keine weitere).
 
 ## Entwicklung
 

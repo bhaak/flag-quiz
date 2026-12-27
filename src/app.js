@@ -447,7 +447,8 @@
       filtered = filtered.filter((country) => {
         const families = colorFamiliesFor(country);
         if (galleryColorOnlyChecked) {
-          return [...families].every((family) => selectedColorFamilies.has(family));
+          return families.size === selectedColorFamilies.size
+            && [...selectedColorFamilies].every((family) => families.has(family));
         }
         return [...families].some((family) => selectedColorFamilies.has(family));
       });
