@@ -33,7 +33,8 @@ liefert die App offline cache-first aus.
   10×10-Quadratraster mit vertikalen Feinanteilen erkennen. Bei gleichen
   Farbanteilen folgt die Reihenfolge dem Flaggenmuster (horizontal oben→unten,
   vertikal links→rechts).
-- Vor dem Start ist ein Spielername Pflicht und wird gespeichert.
+- Vor dem Start ist der Spielername mit „Spieler 1“ bzw. „Player 1“
+  vorbelegt und wird gespeichert; ein eigener Name bleibt erhalten.
 - Die Bestenliste zeigt pro Modus und Regionsauswahl den besten Score jedes
   Spielers, absteigend sortiert und ohne Datum.
 - Bereits gespielte Länder werden bis zum Neumischen des Pools aus der

@@ -355,7 +355,8 @@ test("app starts on start screen with system defaults", () => {
   assert.equal(h.context.document.documentElement.dataset.theme, "light");
   assert.equal(h.context.document.documentElement.lang, "de");
   assert.equal(h.$("start-button").textContent, "Spiel starten");
-  assert.equal(h.$("start-button").disabled, true);
+  assert.equal(h.$("player-name").value, "Spieler 1");
+  assert.equal(h.$("start-button").disabled, false);
   assert.equal(h.$("brand").disabled, true);
   assert.equal(h.$("scoreboard").hidden, true);
   assert.equal(h.regionSwitch.children.length, 6);
@@ -388,14 +389,18 @@ test("language and theme toggles update UI and persist", () => {
   assert.equal(saved.theme, "dark");
 });
 
-test("player name is required and persisted", () => {
+test("default player name follows language and custom names persist", () => {
   const h = createHarness();
-  assert.equal(h.$("start-button").disabled, true);
-  enterName(h, "   ");
-  assert.equal(h.$("start-button").disabled, true);
+  assert.equal(h.$("player-name").value, "Spieler 1");
+  assert.equal(h.$("start-button").disabled, false);
+  h.click(h.langSwitch.children[1]);
+  assert.equal(h.$("player-name").value, "Player 1");
+  assert.equal(JSON.parse(h.storage.get("flaggen-quiz")).player, "Player 1");
   enterName(h, "Anna");
   assert.equal(h.$("start-button").disabled, false);
   assert.equal(JSON.parse(h.storage.get("flaggen-quiz")).player, "Anna");
+  h.click(h.langSwitch.children[0]);
+  assert.equal(h.$("player-name").value, "Anna");
   enterName(h, "");
   assert.equal(h.$("start-button").disabled, true);
 });

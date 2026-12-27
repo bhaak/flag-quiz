@@ -277,15 +277,19 @@
     for (const [key, map] of Object.entries(scoreMaps)) {
       scores[key] = [...map.entries()].map(([name, score]) => ({ name, score }));
     }
+    const lang = stored.lang === "de" || stored.lang === "en" ? stored.lang : browserLang;
+    const defaultPlayer = lang === "de" ? "Spieler 1" : "Player 1";
+    const storedPlayer = typeof stored.player === "string" ? stored.player.trim() : "";
+    const player = storedPlayer || defaultPlayer;
     return {
-      lang: stored.lang === "de" || stored.lang === "en" ? stored.lang : browserLang,
+      lang,
       theme: stored.theme === "light" || stored.theme === "dark"
         ? stored.theme
         : (prefersDark ? "dark" : "light"),
       mode: stored.mode === "color" ? "color" : "flag",
       colorStyle: stored.colorStyle === "squares" ? "squares" : "pie",
       regions,
-      player: typeof stored.player === "string" ? stored.player : "",
+      player,
       scores,
     };
   }
@@ -380,6 +384,13 @@
   function applyLanguage() {
     document.documentElement.lang = settings.lang;
     document.title = t("title");
+    const defaultPlayer = settings.lang === "de" ? "Spieler 1" : "Player 1";
+    if (!settings.player || settings.player === "Spieler 1" || settings.player === "Player 1") {
+      if (settings.player !== defaultPlayer) {
+        settings.player = defaultPlayer;
+        saveSettings();
+      }
+    }
     renderBrand();
     for (const element of document.querySelectorAll("[data-i18n]")) {
       element.textContent = t(element.dataset.i18n);
@@ -411,7 +422,7 @@
       }
     }
     if (creditsDialog.open) renderCredits();
-    if (currentScreen === "start") renderScoreboard();
+    if (currentScreen === "start") renderStart();
     if (currentScreen === "gallery") renderGallery();
   }
 

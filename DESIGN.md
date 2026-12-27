@@ -14,7 +14,7 @@ Das Spiel läuft endlos, bis drei Leben verbraucht sind.
 | Modus | Solo, endlos, 3 Leben, Streak-Multiplikator, Highscore pro Modus und Regionenauswahl |
 | Antwortauswahl | Scrollbare Liste mit Suchfeld, gruppiert nach Kontinent, alphabetisch |
 | Regionen | Startauswahl: beliebige Kombination der sechs Kontinente, mindestens einer |
-| Spieler | Pflicht-Namensfeld auf der Startseite, Name wird gespeichert |
+| Spieler | Namensfeld auf der Startseite, vorbelegt mit „Spieler 1“/„Player 1“, Name wird gespeichert |
 | Highscore | Bestenliste pro Modus und Regionenauswahl mit dem besten Score pro Spieler, ohne Datum; Debug speichert nicht |
 | Farben-Modus | Statt der Flagge die Farbflächen als Kuchen oder 10×10-Quadratraster |
 | Inhalt | 197 Länder: 193 UN-Mitglieder, Vatikan, Palästina, Taiwan, Kosovo |
