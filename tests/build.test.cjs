@@ -25,6 +25,10 @@ test("next button sits above the country list", () => {
   assert.ok(html.indexOf('id="next-button"') < html.indexOf('id="country-list"'));
 });
 
+test("start button sits above the scoreboard", () => {
+  assert.ok(html.indexOf('id="start-button"') < html.indexOf('id="scoreboard"'));
+});
+
 test("PWA manifest, icons, service worker and meta tags are present", () => {
   const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, "manifest.webmanifest"), "utf8"));
   assert.equal(manifest.display, "standalone");
