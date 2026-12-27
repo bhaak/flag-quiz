@@ -726,6 +726,79 @@ a:focus-visible {
   padding: 4px 0;
 }
 
+.gallery-head {
+  text-align: center;
+  margin-bottom: 16px;
+}
+
+.gallery-head h1 {
+  margin: 0 0 6px;
+  font-size: 1.6rem;
+}
+
+.gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 12px;
+}
+
+.gallery-card {
+  min-width: 0;
+  padding: 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  text-align: center;
+}
+
+.gallery-name {
+  margin: 0 0 6px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.gallery-flag {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 80px;
+  margin: 0 auto 8px;
+  box-shadow: 0 0 0 1px var(--border);
+}
+
+.gallery-charts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  --color-size: 84px;
+}
+
+.gallery-charts svg {
+  display: block;
+  width: var(--color-size);
+  height: var(--color-size);
+}
+
+.gallery-charts .debug-values {
+  font-size: 0.72rem;
+  gap: 4px 8px;
+  color: var(--text);
+}
+
+@media (max-width: 560px) {
+  .gallery-grid {
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  }
+
+  .gallery-charts {
+    --color-size: 70px;
+  }
+}
+
 @media (max-width: 560px) {
   .topbar {
     padding: 14px 14px 0;
@@ -886,6 +959,14 @@ a:focus-visible {
       </div>
 
       <div id="country-list" class="country-list"></div>
+    </section>
+
+    <section id="screen-gallery" class="screen" hidden>
+      <div class="gallery-head">
+        <h1 data-i18n="galleryTitle"></h1>
+        <p class="tagline" data-i18n="galleryHint"></p>
+      </div>
+      <div id="gallery-grid" class="gallery-grid"></div>
     </section>
 
     <section id="screen-over" class="screen" hidden>
@@ -1094,6 +1175,8 @@ if (typeof module !== "undefined" && module.exports) {
   const STORAGE_KEY = "flaggen-quiz";
   const DEBUG = typeof location !== "undefined"
     && /(?:^|[?&#])debug(?:=(?:1|true|on))?(?:&|$)/.test(location.search + location.hash);
+  const GALLERY = typeof location !== "undefined"
+    && /(?:^|[?&#])(?:debug=all|gallery=1)(?:&|$)/.test(location.search + location.hash);
 
   const STRINGS = {
     de: {
@@ -1142,6 +1225,8 @@ if (typeof module !== "undefined" && module.exports) {
       stylePie: "Kuchen",
       styleSquares: "Quadrate",
       colorAlt: "Farben der Flagge",
+      galleryTitle: "Alle Flaggen (Debug)",
+      galleryHint: "Flagge, Kuchen, Quadrate und Prozentwerte aller 197 Länder.",
       flagAlt: "Zu erratende Flagge",
       livesLabel: "Verbleibende Leben: {count}",
       continents: {
@@ -1199,6 +1284,8 @@ if (typeof module !== "undefined" && module.exports) {
       stylePie: "Pie",
       styleSquares: "Squares",
       colorAlt: "Flag colors",
+      galleryTitle: "All flags (debug)",
+      galleryHint: "Flag, pie, squares and percentages for all 197 countries.",
       flagAlt: "Flag to guess",
       livesLabel: "Lives remaining: {count}",
       continents: {
@@ -1236,6 +1323,7 @@ if (typeof module !== "undefined" && module.exports) {
   const feedbackEl = $("feedback");
   const search = $("search");
   const countryList = $("country-list");
+  const galleryGrid = $("gallery-grid");
   const nextButton = $("next-button");
   const newHighscoreEl = $("new-highscore");
   const overScore = $("over-score");
@@ -1257,6 +1345,7 @@ if (typeof module !== "undefined" && module.exports) {
   let currentScreen = "start";
   let gameHighscoreKey = "";
   let gameMode = "flag";
+  let galleryUrls = [];
 
   function loadSettings() {
     let stored = {};
@@ -1433,6 +1522,38 @@ if (typeof module !== "undefined" && module.exports) {
     }
     if (creditsDialog.open) renderCredits();
     if (currentScreen === "start") renderScoreboard();
+    if (currentScreen === "gallery") renderGallery();
+  }
+
+  function renderGallery() {
+    for (const url of galleryUrls) URL.revokeObjectURL(url);
+    galleryUrls = [];
+    galleryGrid.replaceChildren();
+    const sorted = COUNTRIES.slice().sort((a, b) =>
+      a.name[settings.lang].localeCompare(b.name[settings.lang], settings.lang)
+    );
+    for (const country of sorted) {
+      const card = document.createElement("article");
+      card.className = "gallery-card";
+      const title = document.createElement("h2");
+      title.className = "gallery-name";
+      title.textContent = `${country.iso} · ${country.name[settings.lang]}`;
+      const flag = document.createElement("img");
+      flag.className = "gallery-flag";
+      flag.alt = t("flagAlt");
+      const ratio = flagAspectRatio(country.svg);
+      flag.width = 1000;
+      flag.height = Math.round(1000 / ratio);
+      const url = URL.createObjectURL(new Blob([sizedSvg(country.svg, ratio)], { type: "image/svg+xml" }));
+      galleryUrls.push(url);
+      flag.src = url;
+      const charts = document.createElement("div");
+      charts.className = "gallery-charts";
+      const colors = Array.isArray(country.colors) ? country.colors : [];
+      charts.innerHTML = pieChart(colors) + squareGrid(colors) + debugValues(colors);
+      card.append(title, flag, charts);
+      galleryGrid.append(card);
+    }
   }
 
   function showScreen(name) {
@@ -1442,6 +1563,7 @@ if (typeof module !== "undefined" && module.exports) {
     }
     renderBrand();
     if (name === "start") renderStart();
+    if (name === "gallery") renderGallery();
   }
 
   function renderStart() {
@@ -1883,7 +2005,8 @@ if (typeof module !== "undefined" && module.exports) {
 
   applyTheme();
   applyLanguage();
-  showScreen("start");
+  if (GALLERY) showScreen("gallery");
+  else showScreen("start");
 })();
   </script>
 </body>

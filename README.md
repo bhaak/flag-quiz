@@ -28,6 +28,8 @@ Internetverbindung nötig.
 - Debug-Ansicht: `index.html?debug=1` öffnen. Im Spiel werden Flagge, Kuchen
   und Quadrate gleichzeitig sowie die Farbanteile in Prozent angezeigt; der
   Highscore wird nicht gespeichert.
+- Debug-Galerie: `index.html?debug=all` zeigt alle 197 Flaggen untereinander
+  mit Flagge, Kuchen, Quadraten und Prozentwerten.
 
 ## Entwicklung
 

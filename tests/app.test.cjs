@@ -214,7 +214,9 @@ function createHarness(initialStorage = {}, search = "", random = null) {
 
   el("section", "screen-start", { className: "screen" });
   el("section", "screen-game", { className: "screen", hidden: true });
+  el("section", "screen-gallery", { className: "screen", hidden: true });
   el("section", "screen-over", { className: "screen", hidden: true });
+  el("div", "gallery-grid");
   el("h1", "start-title", { i18n: "title" });
   el("input", "player-name");
   el("div", "scoreboard", { hidden: true });
@@ -332,6 +334,7 @@ test("app starts on start screen with system defaults", () => {
   const h = createHarness();
   assert.equal(h.$("screen-start").hidden, false);
   assert.equal(h.$("screen-game").hidden, true);
+  assert.equal(h.$("screen-gallery").hidden, true);
   assert.equal(h.$("screen-over").hidden, true);
   assert.equal(h.context.document.documentElement.dataset.theme, "light");
   assert.equal(h.context.document.documentElement.lang, "de");
@@ -696,6 +699,26 @@ test("debug mode shows flag, pie and squares without saving scores", () => {
   assert.equal(h.$("new-highscore").hidden, true);
   const saved = JSON.parse(h.storage.get("flaggen-quiz"));
   assert.equal(saved.scores["flag:all"], undefined);
+});
+
+test("gallery debug mode renders all flags with charts and percentages", () => {
+  const h = createHarness({}, "?debug=all");
+  assert.equal(h.$("screen-gallery").hidden, false);
+  assert.equal(h.$("screen-start").hidden, true);
+  const cards = h.$("gallery-grid").children;
+  assert.equal(cards.length, 197);
+  const first = cards[0];
+  assert.equal(first.className, "gallery-card");
+  assert.match(first.children[0].textContent, /·/);
+  const charts = first.children[2];
+  assert.match(charts.innerHTML, /<svg/);
+  assert.match(charts.innerHTML, /class="color-squares"/);
+  assert.match(charts.innerHTML, /class="debug-values"/);
+  assert.match(charts.innerHTML, /\d+[,.]\d %/);
+
+  h.click(h.langSwitch.children[1]);
+  assert.equal(h.$("screen-gallery").hidden, false);
+  assert.equal(h.$("gallery-grid").children.length, 197);
 });
 
 test("legacy highscore migrates to a score entry for all regions", () => {

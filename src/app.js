@@ -4,6 +4,8 @@
   const STORAGE_KEY = "flaggen-quiz";
   const DEBUG = typeof location !== "undefined"
     && /(?:^|[?&#])debug(?:=(?:1|true|on))?(?:&|$)/.test(location.search + location.hash);
+  const GALLERY = typeof location !== "undefined"
+    && /(?:^|[?&#])(?:debug=all|gallery=1)(?:&|$)/.test(location.search + location.hash);
 
   const STRINGS = {
     de: {
@@ -52,6 +54,8 @@
       stylePie: "Kuchen",
       styleSquares: "Quadrate",
       colorAlt: "Farben der Flagge",
+      galleryTitle: "Alle Flaggen (Debug)",
+      galleryHint: "Flagge, Kuchen, Quadrate und Prozentwerte aller 197 Länder.",
       flagAlt: "Zu erratende Flagge",
       livesLabel: "Verbleibende Leben: {count}",
       continents: {
@@ -109,6 +113,8 @@
       stylePie: "Pie",
       styleSquares: "Squares",
       colorAlt: "Flag colors",
+      galleryTitle: "All flags (debug)",
+      galleryHint: "Flag, pie, squares and percentages for all 197 countries.",
       flagAlt: "Flag to guess",
       livesLabel: "Lives remaining: {count}",
       continents: {
@@ -146,6 +152,7 @@
   const feedbackEl = $("feedback");
   const search = $("search");
   const countryList = $("country-list");
+  const galleryGrid = $("gallery-grid");
   const nextButton = $("next-button");
   const newHighscoreEl = $("new-highscore");
   const overScore = $("over-score");
@@ -167,6 +174,7 @@
   let currentScreen = "start";
   let gameHighscoreKey = "";
   let gameMode = "flag";
+  let galleryUrls = [];
 
   function loadSettings() {
     let stored = {};
@@ -343,6 +351,38 @@
     }
     if (creditsDialog.open) renderCredits();
     if (currentScreen === "start") renderScoreboard();
+    if (currentScreen === "gallery") renderGallery();
+  }
+
+  function renderGallery() {
+    for (const url of galleryUrls) URL.revokeObjectURL(url);
+    galleryUrls = [];
+    galleryGrid.replaceChildren();
+    const sorted = COUNTRIES.slice().sort((a, b) =>
+      a.name[settings.lang].localeCompare(b.name[settings.lang], settings.lang)
+    );
+    for (const country of sorted) {
+      const card = document.createElement("article");
+      card.className = "gallery-card";
+      const title = document.createElement("h2");
+      title.className = "gallery-name";
+      title.textContent = `${country.iso} · ${country.name[settings.lang]}`;
+      const flag = document.createElement("img");
+      flag.className = "gallery-flag";
+      flag.alt = t("flagAlt");
+      const ratio = flagAspectRatio(country.svg);
+      flag.width = 1000;
+      flag.height = Math.round(1000 / ratio);
+      const url = URL.createObjectURL(new Blob([sizedSvg(country.svg, ratio)], { type: "image/svg+xml" }));
+      galleryUrls.push(url);
+      flag.src = url;
+      const charts = document.createElement("div");
+      charts.className = "gallery-charts";
+      const colors = Array.isArray(country.colors) ? country.colors : [];
+      charts.innerHTML = pieChart(colors) + squareGrid(colors) + debugValues(colors);
+      card.append(title, flag, charts);
+      galleryGrid.append(card);
+    }
   }
 
   function showScreen(name) {
@@ -352,6 +392,7 @@
     }
     renderBrand();
     if (name === "start") renderStart();
+    if (name === "gallery") renderGallery();
   }
 
   function renderStart() {
@@ -793,5 +834,6 @@
 
   applyTheme();
   applyLanguage();
-  showScreen("start");
+  if (GALLERY) showScreen("gallery");
+  else showScreen("start");
 })();
