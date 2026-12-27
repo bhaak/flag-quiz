@@ -133,6 +133,10 @@ die Gesamtgröße handhabbar bleibt, wurde geprüft:
 - `scripts/build.py` erzeugt aus `data/countries.json` und den Quellen in
   `src/` die fertige `index.html`.
 - Keine Laufzeitabhängigkeiten, funktioniert per Doppelklick offline.
+- PWA-Ergänzung für Hosting: `manifest.webmanifest`, `sw.js` und Icons in
+  `icons/`; Registrierung nur über HTTP(S), `index.html` bleibt einzeln
+  nutzbar. Der Service Worker liefert Navigationen network-first (Offline-
+  Fallback auf `index.html`) und cached die übrigen Dateien.
 
 ## Umsetzungsschritte
 

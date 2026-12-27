@@ -17,6 +17,15 @@ def main():
     countries = json.loads(DATA.read_text(encoding="utf-8"))
     if len(countries) != 197:
         raise SystemExit(f"expected 197 countries, got {len(countries)}")
+    for asset in (
+        "manifest.webmanifest",
+        "sw.js",
+        "icons/icon-192.png",
+        "icons/icon-512.png",
+        "icons/apple-touch-icon.png",
+    ):
+        if not (ROOT / asset).is_file():
+            raise SystemExit(f"missing PWA asset: {asset}")
 
     template = (SRC / "index.template.html").read_text(encoding="utf-8")
     data_js = (

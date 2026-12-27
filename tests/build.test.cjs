@@ -25,6 +25,24 @@ test("next button sits above the country list", () => {
   assert.ok(html.indexOf('id="next-button"') < html.indexOf('id="country-list"'));
 });
 
+test("PWA manifest, icons, service worker and meta tags are present", () => {
+  const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, "manifest.webmanifest"), "utf8"));
+  assert.equal(manifest.display, "standalone");
+  assert.equal(manifest.start_url, "./");
+  const sizes = manifest.icons.map((icon) => icon.sizes);
+  assert.ok(sizes.includes("192x192"));
+  assert.ok(sizes.includes("512x512"));
+  for (const icon of manifest.icons) {
+    assert.ok(fs.existsSync(path.join(ROOT, icon.src)), icon.src);
+  }
+  const png = fs.readFileSync(path.join(ROOT, "icons/icon-192.png"));
+  assert.deepEqual([...png.subarray(0, 4)], [0x89, 0x50, 0x4e, 0x47]);
+  assert.ok(fs.existsSync(path.join(ROOT, "sw.js")));
+  assert.ok(html.includes('rel="manifest" href="manifest.webmanifest"'));
+  assert.ok(html.includes("apple-touch-icon"));
+  assert.ok(html.includes("serviceWorker.register"));
+});
+
 test("index.html embeds styles, logic and app code", () => {
   const style = fs.readFileSync(path.join(ROOT, "src", "style.css"), "utf8").trim();
   const logic = fs.readFileSync(path.join(ROOT, "src", "logic.js"), "utf8").trim();

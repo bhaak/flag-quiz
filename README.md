@@ -9,6 +9,15 @@ Highscore. Deutsch und Englisch, Dark und Light Theme.
 `index.html` im Browser öffnen. Kein Server, kein Build, keine
 Internetverbindung nötig.
 
+## Als App installieren (PWA)
+
+Auf einer HTTPS-Adresse (oder lokal unter `http://localhost`) sind
+`manifest.webmanifest`, `sw.js` und `icons/` neben `index.html` vorhanden.
+Dann kann die Seite über „Zum Home-Bildschirm“ / „App installieren“ als
+Standalone-App gespeichert werden und lädt nach dem ersten Besuch offline.
+`index.html` bleibt weiterhin einzeln per Doppelklick nutzbar; die
+PWA-Installation braucht aber die gehostete Version.
+
 ## Regeln
 
 - 3 Leben, falsche Antwort kostet ein Leben und setzt die Serie zurück.
