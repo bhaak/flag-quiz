@@ -16,6 +16,7 @@
       title: "Flaggen-Quiz",
       tagline: "Erkennst du die Flagge? Wähle das passende Land aus der Liste.",
       start: "Spiel starten",
+      abortGame: "Spiel abbrechen",
       credits: "Credits",
       highscore: "Highscore",
       lives: "Leben",
@@ -92,6 +93,7 @@
       title: "Flag Quiz",
       tagline: "Do you recognize the flag? Pick the matching country from the list.",
       start: "Start game",
+      abortGame: "Abort game",
       credits: "Credits",
       highscore: "High score",
       lives: "Lives",
@@ -169,6 +171,7 @@
   const $ = (id) => document.getElementById(id);
 
   const brand = $("brand");
+  const abortButton = $("abort-button");
   const langSwitch = $("lang-switch");
   const themeSwitch = $("theme-switch");
   const regionSwitch = $("region-options");
@@ -486,6 +489,7 @@
     for (const section of document.querySelectorAll(".screen")) {
       section.hidden = section.id !== "screen-" + name;
     }
+    abortButton.hidden = name !== "game";
     renderBrand();
     if (name === "start") renderStart();
     if (name === "gallery") renderGallery();
@@ -759,6 +763,22 @@
     renderRound();
   }
 
+  function abortGame() {
+    if (currentScreen !== "game") return;
+    game = null;
+    query = "";
+    search.value = "";
+    search.disabled = false;
+    nextButton.hidden = true;
+    activeIndex = -1;
+    clearFlag();
+    colorView.replaceChildren();
+    colorView.hidden = true;
+    flagFrame.classList.remove("debug");
+    flagFrame.classList.remove("color-reveal");
+    showScreen("start");
+  }
+
   function chooseCountry(iso) {
     if (!game || game.answered) return;
     const result = Logic.answer(game, iso);
@@ -932,6 +952,7 @@
     startButton.disabled = !settings.player;
   });
 
+  abortButton.addEventListener("click", abortGame);
   startButton.addEventListener("click", startGame);
   againButton.addEventListener("click", startGame);
   homeButton.addEventListener("click", () => showScreen("start"));

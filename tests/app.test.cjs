@@ -194,6 +194,7 @@ function createHarness(initialStorage = {}, search = "", random = null) {
   }
 
   const brand = el("div", "brand");
+  el("button", "abort-button", { hidden: true, i18n: "abortGame" });
   const langSwitch = el("div", "lang-switch");
   langSwitch.append(el("button", "", { lang: "de" }), el("button", "", { lang: "en" }));
   const themeSwitch = el("div", "theme-switch");
@@ -353,6 +354,7 @@ test("app starts on start screen with system defaults", () => {
   assert.equal(h.context.document.documentElement.lang, "de");
   assert.equal(h.$("start-button").textContent, "Spiel starten");
   assert.equal(h.$("start-button").disabled, true);
+  assert.equal(h.$("abort-button").hidden, true);
   assert.equal(h.$("scoreboard").hidden, true);
   assert.equal(h.regionSwitch.children.length, 6);
   assert.equal(
@@ -468,6 +470,21 @@ test("full round flow: search, correct answer, wrong answer, game over", () => {
 
   h.click(h.$("home-button"));
   assert.equal(h.$("brand").textContent, "Flaggen-Quiz");
+});
+
+test("abort button returns to start without saving the round", () => {
+  const h = createHarness();
+  startGame(h);
+  assert.equal(h.$("abort-button").hidden, false);
+  const current = h.currentCountry();
+  h.click(h.listButtons().find((button) => button.dataset.iso === current.iso));
+  h.click(h.$("abort-button"));
+  assert.equal(h.$("screen-start").hidden, false);
+  assert.equal(h.$("screen-game").hidden, true);
+  assert.equal(h.$("abort-button").hidden, true);
+  assert.equal(h.$("brand").textContent, "Flaggen-Quiz");
+  const saved = JSON.parse(h.storage.get("flaggen-quiz"));
+  assert.equal(saved.scores["flag:all"], undefined);
 });
 
 test("keyboard arrow keys and Enter select a country from the list", () => {
