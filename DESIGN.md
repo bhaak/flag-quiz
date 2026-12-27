@@ -136,8 +136,9 @@ die Gesamtgröße handhabbar bleibt, wurde geprüft:
 - Keine Laufzeitabhängigkeiten, funktioniert per Doppelklick offline.
 - PWA-Ergänzung für Hosting: `manifest.webmanifest`, `sw.js` und Icons in
   `icons/`; Registrierung nur über HTTP(S), `index.html` bleibt einzeln
-  nutzbar. Der Service Worker liefert Navigationen network-first (Offline-
-  Fallback auf `index.html`) und cached die übrigen Dateien.
+  nutzbar. Der Service Worker cached `index.html` einzeln (kein atomares
+  `addAll`), liefert Navigationen cache-first mit Hintergrund-Update und
+  cached die übrigen Dateien.
 
 ## Umsetzungsschritte
 

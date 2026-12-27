@@ -42,6 +42,10 @@ test("PWA manifest, icons, service worker and meta tags are present", () => {
   const png = fs.readFileSync(path.join(ROOT, "icons/icon-192.png"));
   assert.deepEqual([...png.subarray(0, 4)], [0x89, 0x50, 0x4e, 0x47]);
   assert.ok(fs.existsSync(path.join(ROOT, "sw.js")));
+  const sw = fs.readFileSync(path.join(ROOT, "sw.js"), "utf8");
+  assert.ok(sw.includes("flaggen-quiz-v2"));
+  assert.ok(sw.includes("index.html"));
+  assert.ok(!sw.includes("addAll"));
   assert.ok(html.includes('rel="manifest" href="manifest.webmanifest"'));
   assert.ok(html.includes("apple-touch-icon"));
   assert.ok(html.includes("serviceWorker.register"));

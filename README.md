@@ -18,6 +18,12 @@ Standalone-App gespeichert werden und lädt nach dem ersten Besuch offline.
 `index.html` bleibt weiterhin einzeln per Doppelklick nutzbar; die
 PWA-Installation braucht aber die gehostete Version.
 
+Wichtig auf iOS: Die installierte Home-Screen-App hat ihren eigenen Cache.
+Deshalb nach dem Hinzufügen die App **einmal online öffnen**, kurz warten, bis
+der Service Worker installiert ist, und erst danach offline testen. Der
+Service Worker cached `index.html` einzeln (robust gegen fehlende Icons) und
+liefert die App offline cache-first aus.
+
 ## Regeln
 
 - 3 Leben, falsche Antwort kostet ein Leben und setzt die Serie zurück.
