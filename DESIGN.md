@@ -47,7 +47,8 @@ steht im Datensatz.
 ## Oberfläche
 
 - **Liste:** Klebende Kontinent-Überschriften, Länder alphabetisch in der
-  aktiven Sprache sortiert.
+  aktiven Sprache sortiert. Pfeiltasten bewegen die Auswahl, Enter wählt das
+  aktive Land.
 - **Suche:** Ignoriert Groß- und Kleinschreibung sowie Akzente und Umlaute.
   Findet Anzeigenamen in der aktiven Sprache, Aliase und Namen der anderen
   Sprache, zum Beispiel findet „Germany" auch im deutschen Modus „Deutschland".

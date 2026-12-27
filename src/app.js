@@ -215,6 +215,7 @@
   let currentScreen = "start";
   let gameHighscoreKey = "";
   let gameMode = "flag";
+  let activeIndex = -1;
   let galleryUrls = [];
   let galleryContinent = "all";
   const selectedColorFamilies = new Set();
@@ -663,6 +664,7 @@
     const countries = Logic.filterCountries(available, query, settings.lang);
     const groups = Logic.groupByContinent(countries);
     countryList.replaceChildren();
+    activeIndex = -1;
     if (!groups.length) {
       const empty = document.createElement("p");
       empty.className = "empty";
@@ -942,6 +944,45 @@
   search.addEventListener("input", () => {
     query = search.value;
     renderList();
+  });
+  search.addEventListener("keydown", (event) => {
+    if (event.key !== "ArrowDown" && event.key !== "ArrowUp" && event.key !== "Enter") return;
+    const buttons = Array.from(countryList.querySelectorAll("button.country"))
+      .filter((button) => !button.disabled);
+    if (!buttons.length) return;
+    if (event.key === "Enter") {
+      if (activeIndex < 0) {
+        if (!Logic.normalize(query)) return;
+        activeIndex = 0;
+      }
+      event.preventDefault();
+      const target = buttons[Math.min(activeIndex, buttons.length - 1)];
+      if (target) chooseCountry(target.dataset.iso);
+      return;
+    }
+    event.preventDefault();
+    if (activeIndex < 0) activeIndex = event.key === "ArrowDown" ? 0 : buttons.length - 1;
+    else activeIndex = (activeIndex + (event.key === "ArrowDown" ? 1 : -1) + buttons.length) % buttons.length;
+    for (let i = 0; i < buttons.length; i++) {
+      if (i === activeIndex) buttons[i].classList.add("active");
+      else buttons[i].classList.remove("active");
+    }
+    if (typeof buttons[activeIndex].scrollIntoView === "function") {
+      buttons[activeIndex].scrollIntoView({ block: "nearest" });
+    }
+  });
+  countryList.addEventListener("keydown", (event) => {
+    if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+    const button = event.target.closest("button.country");
+    if (!button) return;
+    const buttons = Array.from(countryList.querySelectorAll("button.country"))
+      .filter((item) => !item.disabled);
+    const index = buttons.indexOf(button);
+    if (index < 0) return;
+    event.preventDefault();
+    const next = (index + (event.key === "ArrowDown" ? 1 : -1) + buttons.length) % buttons.length;
+    activeIndex = next;
+    buttons[next].focus();
   });
   countryList.addEventListener("click", (event) => {
     const button = event.target.closest("button.country");

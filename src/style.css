@@ -548,7 +548,8 @@ a:focus-visible {
 }
 
 .country:hover:not(:disabled),
-.country:focus-visible {
+.country:focus-visible,
+.country.active {
   background: var(--surface-2);
 }
 

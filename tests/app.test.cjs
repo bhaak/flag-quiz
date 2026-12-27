@@ -470,6 +470,17 @@ test("full round flow: search, correct answer, wrong answer, game over", () => {
   assert.equal(h.$("brand").textContent, "Flaggen-Quiz");
 });
 
+test("keyboard arrow keys and Enter select a country from the list", () => {
+  const h = createHarness();
+  startGame(h);
+  h.$("search").dispatch("keydown", { key: "ArrowDown", preventDefault() {} });
+  assert.equal(h.listButtons()[0].classList.contains("active"), true);
+  h.$("search").dispatch("keydown", { key: "ArrowDown", preventDefault() {} });
+  assert.equal(h.listButtons()[1].classList.contains("active"), true);
+  h.$("search").dispatch("keydown", { key: "Enter", preventDefault() {} });
+  assert.equal(h.$("next-button").hidden, false);
+});
+
 test("played countries are removed from the list and search", () => {
   const h = createHarness();
   startGame(h);
