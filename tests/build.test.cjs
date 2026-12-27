@@ -25,6 +25,10 @@ test("next button sits above the country list", () => {
   assert.ok(html.indexOf('id="next-button"') < html.indexOf('id="country-list"'));
 });
 
+test("start screen shows the app version", () => {
+  assert.ok(html.includes('<p class="version">v1.0</p>'));
+});
+
 test("start button sits above the scoreboard", () => {
   assert.ok(html.indexOf('id="start-button"') < html.indexOf('id="scoreboard"'));
 });
