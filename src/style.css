@@ -275,7 +275,7 @@ a:focus-visible {
   color: var(--text);
   outline: none;
   text-align: center;
-  line-height: 1.3;
+  line-height: 1.2;
 }
 
 #player-name:focus {
@@ -574,6 +574,7 @@ a:focus-visible {
   background: var(--surface);
   color: var(--text);
   outline: none;
+  line-height: 1.2;
 }
 
 #search::placeholder {
