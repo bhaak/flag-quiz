@@ -47,8 +47,9 @@ steht im Datensatz.
 
 ## Oberfläche
 
-- **Auswahl:** Modus ist eine Einzelauswahl als gefülltes Segment; Regionen
-  sind Mehrfachauswahl-Checkchips mit Kästchen und Häkchen.
+- **Auswahl:** Alle Einzelauswahlen (Sprache, Theme, Modus, Kontinentfilter)
+  sind gefüllte Segmente in Akzentfarbe; alle Mehrfachauswahlen (Regionen,
+  Farbfamilien) sind umrandete Chips mit Häkchen.
 - **Liste:** Klebende Kontinent-Überschriften, Länder alphabetisch in der
   aktiven Sprache sortiert. Pfeiltasten bewegen die Auswahl, Enter wählt das
   aktive Land.

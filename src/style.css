@@ -127,12 +127,6 @@ a {
 }
 
 .segmented button[aria-pressed="true"] {
-  background: var(--surface);
-  color: var(--text);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
-}
-
-#mode-switch button[aria-pressed="true"] {
   background: var(--accent);
   color: var(--accent-contrast);
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
@@ -230,6 +224,9 @@ a:focus-visible {
   border-radius: 10px;
   background: var(--surface);
   color: var(--text);
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
   box-shadow: none;
 }
 
@@ -852,6 +849,13 @@ a:focus-visible {
   background: var(--surface-2);
   border-color: var(--accent);
   box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 25%, transparent);
+}
+
+.color-chip[aria-pressed="true"]::after {
+  content: "✓";
+  font-size: 0.8rem;
+  line-height: 1;
+  color: var(--accent);
 }
 
 .color-swatch {
