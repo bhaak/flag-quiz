@@ -713,6 +713,14 @@ test("stored settings restore language, theme, mode, regions, player and scores"
   assert.equal(h.$("score-list").children[1].children[2].textContent, "40");
 });
 
+test("crafted localStorage score keys do not crash startup", () => {
+  const h = createHarness({
+    "flaggen-quiz": '{"scores":{"__proto__":[{"name":"x","score":1}]},"highscores":{"constructor":5}}',
+  });
+  assert.equal(h.$("screen-start").hidden, false);
+  assert.equal(h.$("player-name").value, "Spieler 1");
+});
+
 test("legacy color mode and style migrate to pie or squares", () => {
   const h = createHarness({
     "flaggen-quiz": JSON.stringify({

@@ -1672,14 +1672,15 @@ if (typeof module !== "undefined" && module.exports) {
       ? legacyColorMode + ":" + key.slice("color:".length)
       : key;
     const legacyName = browserLang === "de" ? "Spieler" : "Player";
-    const scoreMaps = {};
+    const scoreMaps = new Map();
     const addScore = (key, name, score) => {
       const trimmed = String(name).trim();
       if (!trimmed || !Number.isFinite(score) || score < 0) return;
-      if (!scoreMaps[key]) scoreMaps[key] = new Map();
+      if (!scoreMaps.has(key)) scoreMaps.set(key, new Map());
+      const map = scoreMaps.get(key);
       const value = Math.floor(score);
-      const existing = scoreMaps[key].get(trimmed);
-      if (existing === undefined || value > existing) scoreMaps[key].set(trimmed, value);
+      const existing = map.get(trimmed);
+      if (existing === undefined || value > existing) map.set(trimmed, value);
     };
     if (stored.scores && typeof stored.scores === "object") {
       for (const [key, entries] of Object.entries(stored.scores)) {
@@ -1697,8 +1698,8 @@ if (typeof module !== "undefined" && module.exports) {
     if (Number.isFinite(stored.highscore) && stored.highscore > 0) {
       addScore(Logic.highscoreKey("flag", allRegions), legacyName, stored.highscore);
     }
-    const scores = {};
-    for (const [key, map] of Object.entries(scoreMaps)) {
+    const scores = Object.create(null);
+    for (const [key, map] of scoreMaps) {
       scores[key] = [...map.entries()].map(([name, score]) => ({ name, score }));
     }
     const lang = stored.lang === "de" || stored.lang === "en" ? stored.lang : browserLang;
