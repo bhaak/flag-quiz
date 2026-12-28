@@ -159,6 +159,12 @@ a {
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
 }
 
+#mode-switch button[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--accent-contrast);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
+}
+
 .segmented button:focus-visible,
 button:focus-visible,
 input:focus-visible,
@@ -232,13 +238,54 @@ a:focus-visible {
 }
 
 .region-options {
+  display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  border-radius: 14px;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
 }
 
 .region-options button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border: 1px solid var(--border);
   border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: none;
+}
+
+.region-options button::before {
+  content: "";
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  box-sizing: border-box;
+  border: 1px solid var(--muted);
+  border-radius: 4px;
+  font-size: 0.7rem;
+  line-height: 1;
+}
+
+.region-options button[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--accent) 12%, var(--surface));
+  border-color: var(--accent);
+  color: var(--text);
+  box-shadow: none;
+}
+
+.region-options button[aria-pressed="true"]::before {
+  content: "✓";
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-contrast);
 }
 
 .name-field {
@@ -1415,12 +1462,12 @@ if (typeof module !== "undefined" && module.exports) {
       themeLight: "Hell",
       themeDark: "Dunkel",
       noResults: "Kein Land gefunden.",
-      regionsLabel: "Regionen",
+      regionsLabel: "Regionen (Mehrfachauswahl)",
       playerNameLabel: "Spielername",
       playerNamePlaceholder: "Name eingeben…",
       playingAs: "Spieler: {name}",
       scoresLabel: "Bestenliste",
-      modeLabel: "Modus",
+      modeLabel: "Modus (Einzelauswahl)",
       modeFlags: "Flaggen",
       modePie: "Kuchen",
       modeSquares: "Quadrate",
@@ -1493,12 +1540,12 @@ if (typeof module !== "undefined" && module.exports) {
       themeLight: "Light",
       themeDark: "Dark",
       noResults: "No country found.",
-      regionsLabel: "Regions",
+      regionsLabel: "Regions (multiple selection)",
       playerNameLabel: "Player name",
       playerNamePlaceholder: "Enter name…",
       playingAs: "Player: {name}",
       scoresLabel: "High scores",
-      modeLabel: "Mode",
+      modeLabel: "Mode (single choice)",
       modeFlags: "Flags",
       modePie: "Pie",
       modeSquares: "Squares",

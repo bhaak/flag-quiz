@@ -47,6 +47,8 @@ steht im Datensatz.
 
 ## Oberfläche
 
+- **Auswahl:** Modus ist eine Einzelauswahl als gefülltes Segment; Regionen
+  sind Mehrfachauswahl-Checkchips mit Kästchen und Häkchen.
 - **Liste:** Klebende Kontinent-Überschriften, Länder alphabetisch in der
   aktiven Sprache sortiert. Pfeiltasten bewegen die Auswahl, Enter wählt das
   aktive Land.
