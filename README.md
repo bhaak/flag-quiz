@@ -64,6 +64,15 @@ python3 scripts/build.py
 
 # Tests ausführen
 node --test tests/*.test.cjs
+
+# Statisches Paket bauen (index.html, Manifest, Service Worker, Icons)
+make package
+
+# Auf statischen Webserver hochladen (SSH/rsync nötig)
+make deploy HOST=user@server DEST=/var/www/flag-quiz/
+
+# Lokal testen unter http://localhost:8000
+make serve
 ```
 
 ## Struktur

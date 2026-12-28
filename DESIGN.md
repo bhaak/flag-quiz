@@ -138,6 +138,8 @@ die Gesamtgröße handhabbar bleibt, wurde geprüft:
   `data/countries.json` (benötigt librsvg via GdkPixbuf, Pillow und NumPy).
 - `scripts/build.py` erzeugt aus `data/countries.json` und den Quellen in
   `src/` die fertige `index.html`.
+- `Makefile` baut das statische Paket `_site/` und lädt es per `rsync`/SSH
+  auf einen Webserver (`make deploy HOST=… DEST=…`).
 - Keine Laufzeitabhängigkeiten, funktioniert per Doppelklick offline.
 - PWA-Ergänzung für Hosting: `manifest.webmanifest`, `sw.js` und Icons in
   `icons/`; Registrierung nur über HTTP(S), `index.html` bleibt einzeln
