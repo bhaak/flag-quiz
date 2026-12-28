@@ -139,7 +139,8 @@ die Gesamtgröße handhabbar bleibt, wurde geprüft:
 - `scripts/build.py` erzeugt aus `data/countries.json` und den Quellen in
   `src/` die fertige `index.html`.
 - `Makefile` baut das statische Paket `_site/` und lädt es per `rsync`/SSH
-  auf einen Webserver (`make deploy HOST=… DEST=…`).
+  auf einen Webserver (`make deploy HOST=… DEST=…`); Löschen entfernter
+  Dateien nur mit `PRUNE=1`.
 - Keine Laufzeitabhängigkeiten, funktioniert per Doppelklick offline.
 - PWA-Ergänzung für Hosting: `manifest.webmanifest`, `sw.js` und Icons in
   `icons/`; Registrierung nur über HTTP(S), `index.html` bleibt einzeln

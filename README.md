@@ -69,8 +69,11 @@ node --test tests/*.test.cjs
 # Statisches Paket bauen (index.html, Manifest, Service Worker, Icons)
 make package
 
-# Auf statischen Webserver hochladen (SSH/rsync nötig)
+# Auf statischen Webserver hochladen (SSH/rsync nötig; DEST ist Pflicht)
 make deploy HOST=user@server DEST=/var/www/flag-quiz/
+
+# Optional veraltete Remote-Dateien löschen (Vorsicht)
+make deploy HOST=user@server DEST=/var/www/flag-quiz/ PRUNE=1
 
 # Lokal testen unter http://localhost:8000
 make serve
