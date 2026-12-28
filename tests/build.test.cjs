@@ -49,6 +49,7 @@ test("PWA manifest, icons, service worker and meta tags are present", () => {
   assert.ok(fs.existsSync(path.join(ROOT, "sw.js")));
   const sw = fs.readFileSync(path.join(ROOT, "sw.js"), "utf8");
   assert.ok(sw.includes("flaggen-quiz-v2"));
+  assert.ok(sw.includes('startsWith(CACHE_PREFIX)'));
   assert.ok(sw.includes("index.html"));
   assert.ok(!sw.includes("addAll"));
   assert.ok(html.includes('rel="manifest" href="manifest.webmanifest"'));

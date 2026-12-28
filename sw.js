@@ -1,4 +1,5 @@
 const CACHE = "flaggen-quiz-v2";
+const CACHE_PREFIX = "flaggen-quiz-";
 const SCOPE = self.registration.scope;
 const INDEX_URL = new URL("./index.html", SCOPE).href;
 const ASSET_PATHS = [
@@ -27,7 +28,11 @@ self.addEventListener("install", (event) => {
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((key) => key !== CACHE).map((key) => caches.delete(key))))
+      .then((keys) => Promise.all(
+        keys
+          .filter((key) => key.startsWith(CACHE_PREFIX) && key !== CACHE)
+          .map((key) => caches.delete(key))
+      ))
       .then(() => self.clients.claim())
   );
 });
