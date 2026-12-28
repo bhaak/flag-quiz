@@ -22,7 +22,8 @@ Wichtig auf iOS: Die installierte Home-Screen-App hat ihren eigenen Cache.
 Deshalb nach dem Hinzufügen die App **einmal online öffnen**, kurz warten, bis
 der Service Worker installiert ist, und erst danach offline testen. Der
 Service Worker cached `index.html` einzeln (robust gegen fehlende Icons) und
-liefert die App offline cache-first aus.
+liefert die App offline aus dem Cache; online wird zuerst das Netzwerk
+versucht, damit Updates sofort ankommen.
 
 ## Regeln
 

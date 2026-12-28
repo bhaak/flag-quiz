@@ -144,8 +144,8 @@ die Gesamtgröße handhabbar bleibt, wurde geprüft:
 - PWA-Ergänzung für Hosting: `manifest.webmanifest`, `sw.js` und Icons in
   `icons/`; Registrierung nur über HTTP(S), `index.html` bleibt einzeln
   nutzbar. Der Service Worker cached `index.html` einzeln (kein atomares
-  `addAll`), liefert Navigationen cache-first mit Hintergrund-Update und
-  cached die übrigen Dateien.
+  `addAll`), versucht Same-Origin-Anfragen zuerst über das Netzwerk und fällt
+  offline auf den Cache zurück.
 
 ## Umsetzungsschritte
 

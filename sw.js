@@ -45,39 +45,22 @@ self.addEventListener("fetch", (event) => {
   const isNavigation = event.request.mode === "navigate"
     || url.pathname.endsWith("/")
     || url.pathname.endsWith("/index.html");
+  const cacheKey = isNavigation ? INDEX_URL : event.request;
+  const requestInit = isNavigation ? { cache: "no-store" } : undefined;
 
-  if (isNavigation) {
-    const network = fetch(event.request)
+  event.respondWith(
+    fetch(event.request, requestInit)
       .then(async (response) => {
         if (response.ok) {
           const cache = await caches.open(CACHE);
-          await cache.put(INDEX_URL, response.clone());
+          await cache.put(cacheKey, response.clone());
         }
         return response;
       })
-      .catch(() => undefined);
-    event.waitUntil(network);
-    event.respondWith(
-      caches.open(CACHE).then(async (cache) => {
-        const cached = await cache.match(INDEX_URL);
-        if (cached) return cached;
-        const response = await network;
-        return response || Response.error();
+      .catch(async () => {
+        const cache = await caches.open(CACHE);
+        const cached = await cache.match(cacheKey);
+        return cached || Response.error();
       })
-    );
-    return;
-  }
-
-  event.respondWith(
-    caches.match(event.request).then((cached) => {
-      if (cached) return cached;
-      return fetch(event.request).then(async (response) => {
-        if (response.ok) {
-          const cache = await caches.open(CACHE);
-          await cache.put(event.request, response.clone());
-        }
-        return response;
-      });
-    })
   );
 });
