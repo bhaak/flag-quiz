@@ -113,7 +113,8 @@ test("highscoreKey is canonical and separates region selections and modes", () =
   assert.equal(Logic.highscoreKey("flag", []), "flag:all");
   assert.equal(Logic.highscoreKey("flag", ["Asia", "Europe"]), "flag:Europe,Asia");
   assert.equal(Logic.highscoreKey("flag", ["Europe"]), "flag:Europe");
-  assert.equal(Logic.highscoreKey("color", ["Europe"]), "color:Europe");
+  assert.equal(Logic.highscoreKey("pie", ["Europe"]), "pie:Europe");
+  assert.equal(Logic.highscoreKey("squares", ["Europe"]), "squares:Europe");
 });
 
 test("multiplier rises every three correct answers", () => {

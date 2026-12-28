@@ -29,18 +29,17 @@ liefert die App offline cache-first aus.
 - 3 Leben, falsche Antwort kostet ein Leben und setzt die Serie zurück.
 - Richtige Antwort: 10 Punkte mal Multiplikator.
 - Multiplikator steigt alle drei richtigen Antworten (x1, x2, x3, ...).
-- Zwei Modi: Flaggen erkennen oder Farbflächen der Flagge als Kuchen bzw.
-  10×10-Quadratraster mit vertikalen Feinanteilen erkennen. Bei gleichen
-  Farbanteilen folgt die Reihenfolge dem Flaggenmuster (horizontal oben→unten,
-  vertikal links→rechts).
+- Drei Modi: Flaggen erkennen, Kuchen oder 10×10-Quadratraster mit vertikalen
+  Feinanteilen erkennen. Bei gleichen Farbanteilen folgt die Reihenfolge dem
+  Flaggenmuster (horizontal oben→unten, vertikal links→rechts).
 - Vor dem Start ist der Spielername mit „Spieler 1“ bzw. „Player 1“
   vorbelegt und wird gespeichert; ein eigener Name bleibt erhalten.
 - Die Bestenliste zeigt pro Modus und Regionsauswahl den besten Score jedes
   Spielers, absteigend sortiert und ohne Datum.
 - Bereits gespielte Länder werden bis zum Neumischen des Pools aus der
   Länderliste und Suche entfernt.
-- Modus, Darstellung, Regionen, Spielername, Scores, Sprache und Theme werden
-  im `localStorage` gespeichert.
+- Modus, Regionen, Spielername, Scores, Sprache und Theme werden im
+  `localStorage` gespeichert.
 - Über den Spielernamen in der oberen Leiste lässt sich das laufende Spiel
   mit Bestätigungsdialog abbrechen; die Runde wird nicht gespeichert.
 - Debug-Ansicht: `index.html?debug=1` öffnen. Im Spiel werden Flagge, Kuchen

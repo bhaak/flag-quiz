@@ -108,7 +108,6 @@ class FakeElement {
     if (selector === "button[data-theme]") return this.tagName === "BUTTON" && this.dataset.theme !== undefined;
     if (selector === "button[data-continent]") return this.tagName === "BUTTON" && this.dataset.continent !== undefined;
     if (selector === "button[data-mode]") return this.tagName === "BUTTON" && this.dataset.mode !== undefined;
-    if (selector === "button[data-color-style]") return this.tagName === "BUTTON" && this.dataset.colorStyle !== undefined;
     if (selector === "button[data-gallery-continent]") return this.tagName === "BUTTON" && this.dataset.galleryContinent !== undefined;
     if (selector === "button[data-color-family]") return this.tagName === "BUTTON" && this.dataset.colorFamily !== undefined;
     if (selector === "button.country") return this.tagName === "BUTTON" && this.classList.contains("country");
@@ -185,7 +184,6 @@ function createHarness(initialStorage = {}, search = "", random = null) {
     if (options.theme) element.dataset.theme = options.theme;
     if (options.continent) element.dataset.continent = options.continent;
     if (options.mode) element.dataset.mode = options.mode;
-    if (options.colorStyle) element.dataset.colorStyle = options.colorStyle;
     if (options.galleryContinent) element.dataset.galleryContinent = options.galleryContinent;
     if (options.colorFamily) element.dataset.colorFamily = options.colorFamily;
     all.push(element);
@@ -208,15 +206,9 @@ function createHarness(initialStorage = {}, search = "", random = null) {
   const modeSwitch = el("div", "mode-switch");
   modeSwitch.append(
     el("button", "", { mode: "flag", i18n: "modeFlags" }),
-    el("button", "", { mode: "color", i18n: "modeColors" }),
+    el("button", "", { mode: "pie", i18n: "modePie" }),
+    el("button", "", { mode: "squares", i18n: "modeSquares" }),
   );
-  const colorStylePicker = el("div", "color-style-picker", { hidden: true });
-  const colorStyleSwitch = el("div", "color-style-switch");
-  colorStyleSwitch.append(
-    el("button", "", { colorStyle: "pie", i18n: "stylePie" }),
-    el("button", "", { colorStyle: "squares", i18n: "styleSquares" }),
-  );
-  colorStylePicker.append(colorStyleSwitch);
 
   el("section", "screen-start", { className: "screen" });
   el("section", "screen-game", { className: "screen", hidden: true });
@@ -331,8 +323,7 @@ function createHarness(initialStorage = {}, search = "", random = null) {
 
   return {
     $, click, runPendingTimers, currentCountry, listButtons, context, storage,
-    brand, langSwitch, themeSwitch, regionSwitch, modeSwitch, colorStyleSwitch,
-    colorStylePicker, colorView,
+    brand, langSwitch, themeSwitch, regionSwitch, modeSwitch, colorView,
   };
 }
 
@@ -364,8 +355,8 @@ test("app starts on start screen with system defaults", () => {
     h.regionSwitch.children.every((button) => button.getAttribute("aria-pressed") === "true"),
     true,
   );
+  assert.equal(h.modeSwitch.children.length, 3);
   assert.equal(h.modeSwitch.children[0].getAttribute("aria-pressed"), "true");
-  assert.equal(h.colorStylePicker.hidden, true);
 });
 
 test("language and theme toggles update UI and persist", () => {
@@ -614,19 +605,16 @@ test("region selection limits game pool and highscore is stored per selection", 
   assert.equal(h.listButtons().length, 197);
 });
 
-test("color mode toggles display style and persists both choices", () => {
+test("mode switch offers flag, pie and squares and persists the choice", () => {
   const h = createHarness();
-  const colorButton = h.modeSwitch.children[1];
-  h.click(colorButton);
-  assert.equal(colorButton.getAttribute("aria-pressed"), "true");
-  assert.equal(h.colorStylePicker.hidden, false);
-
-  const squaresButton = h.colorStyleSwitch.children[1];
+  const pieButton = h.modeSwitch.children[1];
+  const squaresButton = h.modeSwitch.children[2];
+  h.click(pieButton);
+  assert.equal(pieButton.getAttribute("aria-pressed"), "true");
+  assert.equal(JSON.parse(h.storage.get("flaggen-quiz")).mode, "pie");
   h.click(squaresButton);
   assert.equal(squaresButton.getAttribute("aria-pressed"), "true");
-  const saved = JSON.parse(h.storage.get("flaggen-quiz"));
-  assert.equal(saved.mode, "color");
-  assert.equal(saved.colorStyle, "squares");
+  assert.equal(JSON.parse(h.storage.get("flaggen-quiz")).mode, "squares");
 });
 
 test("color mode renders a pie chart instead of the flag", () => {
@@ -647,8 +635,7 @@ test("color mode renders a pie chart instead of the flag", () => {
 
 test("square grid keeps colors together and splits boundaries vertically", () => {
   const h = createHarness({}, "", 0);
-  h.click(h.modeSwitch.children[1]);
-  h.click(h.colorStyleSwitch.children[1]);
+  h.click(h.modeSwitch.children[2]);
   startGame(h);
   const html = h.colorView.innerHTML;
   const rects = (html.match(/<rect [^>]*\/>/g) || []).filter((rect) => !rect.includes("stroke="));
@@ -682,10 +669,9 @@ test("color mode reveals the flag on the right after an answer", () => {
   assert.equal(h.$("flag-frame").classList.contains("color-reveal"), false);
 });
 
-test("color mode renders a 10x10 square grid with finer sub-colors", () => {
+test("squares mode renders a 10x10 square grid with finer sub-colors", () => {
   const h = createHarness();
-  h.click(h.modeSwitch.children[1]);
-  h.click(h.colorStyleSwitch.children[1]);
+  h.click(h.modeSwitch.children[2]);
   startGame(h);
   assert.match(h.colorView.innerHTML, /class="color-squares"/);
   assert.match(h.colorView.innerHTML, /M10 0V100M0 10H100/);
@@ -693,19 +679,18 @@ test("color mode renders a 10x10 square grid with finer sub-colors", () => {
   assert.ok(!h.colorView.innerHTML.includes("<span"));
 });
 
-test("stored settings restore language, theme, mode, style, regions, player and scores", () => {
+test("stored settings restore language, theme, mode, regions, player and scores", () => {
   const h = createHarness({
     "flaggen-quiz": JSON.stringify({
       lang: "en",
       theme: "dark",
-      mode: "color",
-      colorStyle: "squares",
+      mode: "squares",
       regions: ["Europe", "Asia"],
       player: "Anna",
       scores: {
-        "color:Europe,Asia": [
-          { name: "Anna", score: 50, date: "2026-12-26T12:00:00.000Z" },
-          { name: "Anna", score: 30, date: "2026-12-24T12:00:00.000Z" },
+        "squares:Europe,Asia": [
+          { name: "Anna", score: 50 },
+          { name: "Anna", score: 30 },
           { name: "Ben", score: 40 },
         ],
       },
@@ -713,9 +698,7 @@ test("stored settings restore language, theme, mode, style, regions, player and 
   });
   assert.equal(h.context.document.documentElement.lang, "en");
   assert.equal(h.context.document.documentElement.dataset.theme, "dark");
-  assert.equal(h.modeSwitch.children[1].getAttribute("aria-pressed"), "true");
-  assert.equal(h.colorStylePicker.hidden, false);
-  assert.equal(h.colorStyleSwitch.children[1].getAttribute("aria-pressed"), "true");
+  assert.equal(h.modeSwitch.children[2].getAttribute("aria-pressed"), "true");
   const pressed = h.regionSwitch.children
     .filter((button) => button.getAttribute("aria-pressed") === "true")
     .map((button) => button.dataset.continent);
@@ -728,6 +711,24 @@ test("stored settings restore language, theme, mode, style, regions, player and 
   assert.equal(h.$("score-list").children[0].children[2].textContent, "50");
   assert.equal(h.$("score-list").children[1].children[1].textContent, "Ben");
   assert.equal(h.$("score-list").children[1].children[2].textContent, "40");
+});
+
+test("legacy color mode and style migrate to pie or squares", () => {
+  const h = createHarness({
+    "flaggen-quiz": JSON.stringify({
+      lang: "de",
+      theme: "light",
+      mode: "color",
+      colorStyle: "squares",
+      regions: ["Europe"],
+      player: "Anna",
+      scores: { "color:Europe": [{ name: "Anna", score: 30 }] },
+    }),
+  });
+  assert.equal(h.modeSwitch.children[2].getAttribute("aria-pressed"), "true");
+  assert.equal(h.$("score-list").children.length, 1);
+  assert.equal(h.$("score-list").children[0].children[1].textContent, "Anna");
+  assert.equal(h.$("score-list").children[0].children[2].textContent, "30");
 });
 
 test("debug mode shows flag, pie and squares without saving scores", () => {

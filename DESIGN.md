@@ -11,12 +11,12 @@ Das Spiel läuft endlos, bis drei Leben verbraucht sind.
 | Thema | Entscheidung |
 | --- | --- |
 | Plattform | Single-File HTML/JS, inline CSS und SVGs, keine Abhängigkeiten zur Laufzeit |
-| Modus | Solo, endlos, 3 Leben, Streak-Multiplikator, Highscore pro Modus und Regionenauswahl |
+| Modus | Drei Modi: Flaggen, Kuchen, Quadrate; Solo, endlos, 3 Leben, Streak-Multiplikator, Highscore pro Modus und Regionenauswahl |
 | Antwortauswahl | Scrollbare Liste mit Suchfeld, gruppiert nach Kontinent, alphabetisch |
 | Regionen | Startauswahl: beliebige Kombination der sechs Kontinente, mindestens einer |
 | Spieler | Namensfeld auf der Startseite, vorbelegt mit „Spieler 1“/„Player 1“, Name wird gespeichert |
 | Highscore | Bestenliste pro Modus und Regionenauswahl mit dem besten Score pro Spieler, ohne Datum; Debug speichert nicht |
-| Farben-Modus | Statt der Flagge die Farbflächen als Kuchen oder 10×10-Quadratraster |
+| Farben-Modi | Statt der Flagge die Farbflächen als Kuchen oder 10×10-Quadratraster |
 | Inhalt | 197 Länder: 193 UN-Mitglieder, Vatikan, Palästina, Taiwan, Kosovo |
 | Flaggen | Eingebettete SVGs von Wikimedia Commons |
 | Sprachen | Deutsch und Englisch, umschaltbar |
@@ -29,8 +29,8 @@ steht im Datensatz.
 
 ## Spielablauf
 
-1. **Start:** Titel, Spielername (Pflicht), Modus- und Darstellungsauswahl,
-   Regionsauswahl, Bestenliste, Sprachumschalter, Theme-Umschalter,
+1. **Start:** Titel, Spielername (vorbelegt), Modusauswahl (Flaggen, Kuchen,
+   Quadrate), Regionsauswahl, Bestenliste, Sprachumschalter, Theme-Umschalter,
    Start-Button.
 2. **Runde:** Spielername im Topbar-Titel, Flagge oder Farbdarstellung groß,
    darunter Suchfeld und Liste der Länder der gewählten Regionen. Bereits
@@ -77,14 +77,16 @@ steht im Datensatz.
 ```
 
 Gespeichert in `localStorage`:
-`{ lang, theme, mode, colorStyle, regions, player, scores }`. Pro Modus und
-Regionsauswahl (`flag:all`, `color:Europe,Asia`, ...) wird je Spieler nur der
-beste Score als `{ name, score }` abgelegt. Die Bestenliste zeigt alle Spieler
-absteigend nach Score. Frühere Werte `highscore`/`highscores` und ältere
-Einträge mit Datum werden beim Laden auf den besten Score pro Spieler
-reduziert; alte Werte erhalten den Namen „Spieler“/„Player“.
+`{ lang, theme, mode, regions, player, scores }`. Pro Modus und
+Regionsauswahl (`flag:all`, `pie:Europe,Asia`, `squares:all`, ...) wird je
+Spieler nur der beste Score als `{ name, score }` abgelegt. Die Bestenliste
+zeigt alle Spieler absteigend nach Score. Frühere Werte
+`highscore`/`highscores` und ältere Einträge mit Datum werden beim Laden auf
+den besten Score pro Spieler reduziert; alte Werte erhalten den Namen
+„Spieler“/„Player“. Altes `mode: "color"` wird anhand von `colorStyle` zu
+`pie` oder `squares`, alte `color:`-Scores entsprechend umgeschlüsselt.
 
-## Farben-Modus
+## Farben-Modi (Kuchen und Quadrate)
 
 - Die Farbflächen werden zur Build-Zeit aus den gerenderten SVG-Pixeln
   ermittelt (`scripts/compute_colors.py`, 1000 px Breite, transparente und
@@ -95,10 +97,10 @@ reduziert; alte Werte erhalten den Namen „Spieler“/„Player“.
 - Bei nahezu gleichen Anteilen (Toleranz 0,15 %) folgt die Reihenfolge dem
   Flaggenmuster: bei horizontalen Mustern von oben nach unten, bei vertikalen
   von links nach rechts.
-- Darstellung umschaltbar: Kuchendiagramm oder Quadratraster. Das Raster
-  besteht aus 10×10 Makroquadraten (je 1 %). Jede Farbe bildet einen
-  zusammenhängenden Block: volle 1-%-Quadrate, an Farbgrenzen Teilquadrate
-  mit vertikalen Streifen zu je 0,1 %.
+- Kuchen und Quadrate sind eigene Spielmodi mit getrenntem Highscore. Das
+  Quadratraster besteht aus 10×10 Makroquadraten (je 1 %). Jede Farbe bildet
+  einen zusammenhängenden Block: volle 1-%-Quadrate, an Farbgrenzen
+  Teilquadrate mit vertikalen Streifen zu je 0,1 %.
 - Nach der Antwort wird die Flagge rechts neben der Farbdarstellung eingeblendet.
 - Embleme und Verläufe sind enthalten, sofern ihre Farbflächen die 0,1-%-Schwelle
   erreichen; Verläufe kommen nur in Emblemen vor (Ecuador, Guatemala, Mexiko,

@@ -57,10 +57,8 @@
       scoresLabel: "Bestenliste",
       modeLabel: "Modus",
       modeFlags: "Flaggen",
-      modeColors: "Farben",
-      colorStyleLabel: "Darstellung",
-      stylePie: "Kuchen",
-      styleSquares: "Quadrate",
+      modePie: "Kuchen",
+      modeSquares: "Quadrate",
       colorAlt: "Farben der Flagge",
       galleryTitle: "Alle Flaggen (Debug)",
       galleryHint: "Flagge, Kuchen, Quadrate und Prozentwerte aller 197 Länder.",
@@ -137,10 +135,8 @@
       scoresLabel: "High scores",
       modeLabel: "Mode",
       modeFlags: "Flags",
-      modeColors: "Colors",
-      colorStyleLabel: "Display",
-      stylePie: "Pie",
-      styleSquares: "Squares",
+      modePie: "Pie",
+      modeSquares: "Squares",
       colorAlt: "Flag colors",
       galleryTitle: "All flags (debug)",
       galleryHint: "Flag, pie, squares and percentages for all 197 countries.",
@@ -181,8 +177,6 @@
   const themeSwitch = $("theme-switch");
   const regionSwitch = $("region-options");
   const modeSwitch = $("mode-switch");
-  const colorStyleSwitch = $("color-style-switch");
-  const colorStylePicker = $("color-style-picker");
   const colorView = $("color-view");
   const flagFrame = $("flag-frame");
   const playerNameInput = $("player-name");
@@ -247,6 +241,18 @@
       ? allRegions.filter((continent) => stored.regions.includes(continent))
       : allRegions;
     if (!regions.length) regions = allRegions;
+    const legacyColorMode = stored.mode === "color"
+      ? (stored.colorStyle === "squares" ? "squares" : "pie")
+      : null;
+    let mode = "flag";
+    if (stored.mode === "flag" || stored.mode === "pie" || stored.mode === "squares") {
+      mode = stored.mode;
+    } else if (legacyColorMode) {
+      mode = legacyColorMode;
+    }
+    const migrateKey = (key) => legacyColorMode && key.startsWith("color:")
+      ? legacyColorMode + ":" + key.slice("color:".length)
+      : key;
     const legacyName = browserLang === "de" ? "Spieler" : "Player";
     const scoreMaps = {};
     const addScore = (key, name, score) => {
@@ -261,13 +267,13 @@
       for (const [key, entries] of Object.entries(stored.scores)) {
         if (!Array.isArray(entries)) continue;
         for (const entry of entries) {
-          if (entry && typeof entry.name === "string") addScore(key, entry.name, entry.score);
+          if (entry && typeof entry.name === "string") addScore(migrateKey(key), entry.name, entry.score);
         }
       }
     }
     if (stored.highscores && typeof stored.highscores === "object") {
       for (const [key, value] of Object.entries(stored.highscores)) {
-        addScore(key, legacyName, value);
+        addScore(migrateKey(key), legacyName, value);
       }
     }
     if (Number.isFinite(stored.highscore) && stored.highscore > 0) {
@@ -286,8 +292,7 @@
       theme: stored.theme === "light" || stored.theme === "dark"
         ? stored.theme
         : (prefersDark ? "dark" : "light"),
-      mode: stored.mode === "color" ? "color" : "flag",
-      colorStyle: stored.colorStyle === "squares" ? "squares" : "pie",
+      mode,
       regions,
       player,
       scores,
@@ -351,13 +356,8 @@
 
   function applyModeSettings() {
     modeSwitch.setAttribute("aria-label", t("modeLabel"));
-    colorStyleSwitch.setAttribute("aria-label", t("colorStyleLabel"));
     for (const button of modeSwitch.querySelectorAll("button")) {
       button.setAttribute("aria-pressed", String(button.dataset.mode === settings.mode));
-    }
-    colorStylePicker.hidden = settings.mode !== "color";
-    for (const button of colorStyleSwitch.querySelectorAll("button")) {
-      button.setAttribute("aria-pressed", String(button.dataset.colorStyle === settings.colorStyle));
     }
   }
 
@@ -650,7 +650,7 @@
       return;
     }
     colorView.classList.remove("debug");
-    colorView.innerHTML = settings.colorStyle === "squares"
+    colorView.innerHTML = gameMode === "squares"
       ? squareGrid(colors)
       : pieChart(colors);
   }
@@ -725,7 +725,7 @@
   }
 
   function renderColorReveal() {
-    if (DEBUG || gameMode !== "color") return;
+    if (DEBUG || gameMode === "flag") return;
     if (game && game.answered) {
       flagFrame.classList.add("color-reveal");
       flagImg.hidden = false;
@@ -752,7 +752,7 @@
       showFlag(game.current);
       colorView.hidden = false;
       renderColorView(game.current);
-    } else if (gameMode === "color") {
+    } else if (gameMode !== "flag") {
       flagFrame.classList.remove("debug");
       colorView.hidden = false;
       renderColorView(game.current);
@@ -947,14 +947,6 @@
     saveSettings();
     applyModeSettings();
     renderStart();
-  });
-
-  colorStyleSwitch.addEventListener("click", (event) => {
-    const button = event.target.closest("button[data-color-style]");
-    if (!button) return;
-    settings.colorStyle = button.dataset.colorStyle;
-    saveSettings();
-    applyModeSettings();
   });
 
   galleryFilter.addEventListener("click", (event) => {
