@@ -4,14 +4,15 @@
 
 Ein Flaggen-Quiz als einzelne, offline lauffähige HTML-Datei. Der Spieler
 sieht eine Flagge und wählt das passende Land aus einer durchsuchbaren Liste.
-Das Spiel läuft endlos, bis drei Leben verbraucht sind.
+Das Spiel endet, wenn drei Leben verbraucht sind oder alle Länder der
+gewählten Regionen durchgespielt wurden.
 
 ## Entscheidungen
 
 | Thema | Entscheidung |
 | --- | --- |
 | Plattform | Single-File HTML/JS, inline CSS und SVGs, keine Abhängigkeiten zur Laufzeit |
-| Modus | Drei Modi: Flaggen, Kuchen, Quadrate; Solo, endlos, 3 Leben, Streak-Multiplikator, Highscore pro Modus und Regionenauswahl |
+| Modus | Drei Modi: Flaggen, Kuchen, Quadrate; Solo, endet nach allen Ländern der Regionenauswahl oder 3 Fehlern, Streak-Multiplikator, Highscore pro Modus und Regionenauswahl |
 | Antwortauswahl | Scrollbare Liste mit Suchfeld, gruppiert nach Kontinent, alphabetisch |
 | Regionen | Startauswahl: beliebige Kombination der sechs Kontinente, mindestens einer |
 | Spieler | Namensfeld auf der Startseite, vorbelegt mit „Spieler 1“/„Player 1“, Name wird gespeichert |
@@ -34,16 +35,17 @@ steht im Datensatz.
    Start-Button.
 2. **Runde:** Spielername im Topbar-Titel, Flagge oder Farbdarstellung groß,
    darunter Suchfeld und Liste der Länder der gewählten Regionen. Bereits
-   gespielte Länder verschwinden bis zum nächsten Neumischen aus Liste und
-   Suche.
+   gespielte Länder verschwinden aus Liste und Suche.
 3. **Feedback:** Richtige Antwort grün. Falsche Antwort rot markiert, das
    richtige Land wird grün gezeigt, ein Leben geht verloren. Nach jeder
    Antwort folgt ein Weiter-Button, kein automatischer Rundenwechsel.
 4. **Score:** 10 Punkte mal Multiplikator. Der Multiplikator steigt alle drei
    richtigen Antworten (x1, x2, x3, ...).
 5. **Ende:** Bei 0 Leben zeigt der Game-Over-Bildschirm Score, beste Streak,
-   Highscore und Neustart. Über den Spielernamen in der oberen Leiste lässt
-   sich eine laufende Runde nach Bestätigung ohne Speicherung abbrechen.
+   Highscore und Neustart. Nach dem letzten Land der gewählten Regionen folgt
+   der Sieg-Bildschirm mit Partikel-Feuerwerk und Pokal (Gold bei 0 Fehlern,
+   Silber bei 1, Bronze bei 2). Über den Spielernamen in der oberen Leiste
+   lässt sich eine laufende Runde nach Bestätigung ohne Speicherung abbrechen.
 
 ## Oberfläche
 

@@ -158,20 +158,21 @@ const Logic = (() => {
     return game.lives <= 0;
   }
 
+  function isComplete(game) {
+    return game.queue.length === 0;
+  }
+
+  function trophyFor(lives) {
+    if (lives >= 3) return "gold";
+    if (lives === 2) return "silver";
+    return "bronze";
+  }
+
   function advance(game) {
-    if (!game.answered || isGameOver(game)) return false;
+    if (!game.answered || isGameOver(game) || !game.queue.length) return false;
     const previous = game.current;
     game.answered = null;
     game.played.add(previous.iso);
-    if (!game.queue.length) {
-      game.queue = shuffle(game.pool, game.rng);
-      if (game.queue.length > 1 && game.queue[game.queue.length - 1].iso === previous.iso) {
-        const i = Math.floor(game.rng() * (game.queue.length - 1));
-        const last = game.queue.length - 1;
-        [game.queue[i], game.queue[last]] = [game.queue[last], game.queue[i]];
-      }
-      game.played.clear();
-    }
     game.current = game.queue.pop();
     return true;
   }
@@ -191,6 +192,8 @@ const Logic = (() => {
     answer,
     advance,
     isGameOver,
+    isComplete,
+    trophyFor,
   };
 })();
 

@@ -125,8 +125,13 @@ test("multiplier rises every three correct answers", () => {
   assert.equal(Logic.multiplierFor(6), 3);
 });
 
+const LARGE_POOL = COUNTRIES.concat(COUNTRIES.map((country) => ({
+  ...country,
+  iso: country.iso + "2",
+})));
+
 test("answer scores 10 points times multiplier and resets streak on a miss", () => {
-  const game = Logic.createGame(COUNTRIES, fixedRng(0.5));
+  const game = Logic.createGame(LARGE_POOL, fixedRng(0.5));
   assert.equal(game.lives, 3);
 
   const points = [];
@@ -141,7 +146,7 @@ test("answer scores 10 points times multiplier and resets streak on a miss", () 
   assert.equal(game.streak, 7);
   assert.equal(game.bestStreak, 7);
 
-  const wrongIso = COUNTRIES.find((c) => c.iso !== game.current.iso).iso;
+  const wrongIso = LARGE_POOL.find((c) => c.iso !== game.current.iso).iso;
   const wrong = Logic.answer(game, wrongIso);
   assert.equal(wrong.correct, false);
   assert.equal(wrong.points, 0);
@@ -178,28 +183,25 @@ test("advance requires an answer first", () => {
   assert.equal(Logic.advance(game), false);
 });
 
-test("played countries leave the pool until the queue reshuffles", () => {
-  const pool = COUNTRIES.slice(0, 2);
-  const game = Logic.createGame(pool, () => 0.5);
+test("played countries leave the pool until the game is complete", () => {
+  const pool = COUNTRIES.slice(0, 3);
+  const game = Logic.createGame(pool, fixedRng(0.5));
   const first = game.current.iso;
   Logic.answer(game, first);
-  Logic.advance(game);
+  assert.equal(Logic.advance(game), true);
   assert.equal(game.played.has(first), true);
+  assert.equal(Logic.isComplete(game), false);
   const second = game.current.iso;
   Logic.answer(game, second);
-  Logic.advance(game);
-  assert.equal(game.played.size, 0);
-  assert.notEqual(game.current.iso, second);
+  assert.equal(Logic.advance(game), true);
+  assert.equal(game.played.has(second), true);
+  assert.equal(Logic.isComplete(game), true);
+  Logic.answer(game, game.current.iso);
+  assert.equal(Logic.advance(game), false);
 });
 
-test("queue reshuffles without repeating the current country", () => {
-  const pool = COUNTRIES.slice(0, 2);
-  const game = Logic.createGame(pool, fixedRng(0.5));
-  let previous = game.current.iso;
-  for (let i = 0; i < 10; i++) {
-    Logic.answer(game, game.current.iso);
-    Logic.advance(game);
-    assert.notEqual(game.current.iso, previous);
-    previous = game.current.iso;
-  }
+test("trophyFor maps remaining lives to gold, silver and bronze", () => {
+  assert.equal(Logic.trophyFor(3), "gold");
+  assert.equal(Logic.trophyFor(2), "silver");
+  assert.equal(Logic.trophyFor(1), "bronze");
 });

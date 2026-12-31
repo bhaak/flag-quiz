@@ -37,8 +37,9 @@ versucht, damit Updates sofort ankommen.
   vorbelegt und wird gespeichert; ein eigener Name bleibt erhalten.
 - Die Bestenliste zeigt pro Modus und Regionsauswahl den besten Score jedes
   Spielers, absteigend sortiert und ohne Datum.
-- Bereits gespielte Länder werden bis zum Neumischen des Pools aus der
-  Länderliste und Suche entfernt.
+- Bereits gespielte Länder verschwinden aus Liste und Suche. Nach dem letzten
+  Land der Auswahl folgt der Sieg-Bildschirm mit Feuerwerk und Pokal (Gold bei
+  0 Fehlern, Silber bei 1, Bronze bei 2); der Score wird gespeichert.
 - Modus, Regionen, Spielername, Scores, Sprache und Theme werden im
   `localStorage` gespeichert.
 - Über den Spielernamen in der oberen Leiste lässt sich das laufende Spiel

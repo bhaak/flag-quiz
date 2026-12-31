@@ -214,6 +214,16 @@ function createHarness(initialStorage = {}, search = "", random = null) {
   el("section", "screen-game", { className: "screen", hidden: true });
   el("section", "screen-gallery", { className: "screen", hidden: true });
   el("section", "screen-over", { className: "screen", hidden: true });
+  el("section", "screen-victory", { className: "screen", hidden: true });
+  el("canvas", "fireworks");
+  el("div", "victory-trophy", { className: "trophy gold" });
+  el("p", "victory-trophy-label");
+  el("p", "victory-new-highscore", { hidden: true, i18n: "newHighscore" });
+  el("strong", "victory-score");
+  el("strong", "victory-streak");
+  el("strong", "victory-highscore");
+  el("button", "victory-again", { i18n: "playAgain" });
+  el("button", "victory-home", { i18n: "home" });
   const galleryFilter = el("div", "gallery-filter");
   galleryFilter.append(el("button", "", { galleryContinent: "all" }));
   for (const continent of ["Europe", "Asia", "Africa", "North America", "South America", "Oceania"]) {
@@ -343,6 +353,7 @@ test("app starts on start screen with system defaults", () => {
   assert.equal(h.$("screen-game").hidden, true);
   assert.equal(h.$("screen-gallery").hidden, true);
   assert.equal(h.$("screen-over").hidden, true);
+  assert.equal(h.$("screen-victory").hidden, true);
   assert.equal(h.context.document.documentElement.dataset.theme, "light");
   assert.equal(h.context.document.documentElement.lang, "de");
   assert.equal(h.$("start-button").textContent, "Spiel starten");
@@ -719,6 +730,37 @@ test("crafted localStorage score keys do not crash startup", () => {
   });
   assert.equal(h.$("screen-start").hidden, false);
   assert.equal(h.$("player-name").value, "Spieler 1");
+});
+
+test("completing all countries in selected regions shows victory screen", () => {
+  const h = createHarness();
+  const oceania = countries.filter((country) => country.continent === "Oceania");
+  const oceaniaButton = h.regionSwitch.children.find((button) =>
+    button.dataset.continent === "Oceania");
+  for (const button of h.regionSwitch.children) {
+    if (button !== oceaniaButton) h.click(button);
+  }
+  startGame(h);
+  assert.equal(h.listButtons().length, oceania.length);
+  for (let i = 0; i < oceania.length; i++) {
+    const current = h.currentCountry();
+    h.click(h.listButtons().find((button) => button.dataset.iso === current.iso));
+    h.click(h.$("next-button"));
+  }
+  assert.equal(h.$("screen-victory").hidden, false);
+  assert.equal(h.$("screen-game").hidden, true);
+  assert.equal(h.$("victory-trophy").className, "trophy gold");
+  assert.equal(h.$("victory-trophy-label").textContent, "Goldpokal");
+  assert.equal(h.$("victory-new-highscore").hidden, false);
+  const saved = JSON.parse(h.storage.get("flaggen-quiz"));
+  const score = saved.scores["flag:Oceania"][0].score;
+  assert.ok(score > 0);
+  assert.equal(h.$("victory-score").textContent, score);
+  assert.equal(h.$("victory-highscore").textContent, score);
+
+  h.click(h.$("victory-home"));
+  assert.equal(h.$("screen-start").hidden, false);
+  assert.equal(h.$("screen-victory").hidden, true);
 });
 
 test("legacy color mode and style migrate to pie or squares", () => {

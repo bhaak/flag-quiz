@@ -96,6 +96,8 @@ a {
 }
 
 .topbar {
+  position: relative;
+  z-index: 2;
   width: 100%;
   max-width: 920px;
   margin: 0 auto;
@@ -703,6 +705,47 @@ a:focus-visible {
   font-size: 0.9rem;
 }
 
+.fireworks {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.victory-hero {
+  position: relative;
+  z-index: 1;
+}
+
+.trophy {
+  width: clamp(120px, 22vh, 170px);
+  margin: 0 auto;
+  --trophy-main: #f5c542;
+  --trophy-dark: #b8860b;
+  --trophy-light: #fff3b0;
+}
+
+.trophy.silver {
+  --trophy-main: #c0c6cc;
+  --trophy-dark: #7f8a94;
+  --trophy-light: #ffffff;
+}
+
+.trophy.bronze {
+  --trophy-main: #cd7f32;
+  --trophy-dark: #8a4f1d;
+  --trophy-light: #f5c08a;
+}
+
+.trophy svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.25));
+}
+
 .stats {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -1045,6 +1088,10 @@ a:focus-visible {
     animation: none;
   }
 
+  .fireworks {
+    display: none;
+  }
+
   body,
   .primary {
     transition: none;
@@ -1185,6 +1232,42 @@ a:focus-visible {
         </div>
         <button type="button" id="again-button" class="primary" data-i18n="playAgain"></button>
         <button type="button" id="home-button" class="link" data-i18n="home"></button>
+      </div>
+    </section>
+
+    <section id="screen-victory" class="screen" hidden>
+      <canvas id="fireworks" class="fireworks" aria-hidden="true"></canvas>
+      <div class="hero victory-hero">
+        <div id="victory-trophy" class="trophy gold" role="img" aria-label="Goldpokal">
+          <svg viewBox="0 0 120 140" aria-hidden="true">
+            <path d="M34 22h52v18c0 18-11 32-26 36-15-4-26-18-26-36V22z" fill="var(--trophy-main)" stroke="var(--trophy-dark)" stroke-width="3"/>
+            <path d="M34 28H18c0 17 7 27 22 30" fill="none" stroke="var(--trophy-main)" stroke-width="7" stroke-linecap="round"/>
+            <path d="M86 28h16c0 17-7 27-22 30" fill="none" stroke="var(--trophy-main)" stroke-width="7" stroke-linecap="round"/>
+            <rect x="54" y="76" width="12" height="20" fill="var(--trophy-dark)"/>
+            <path d="M36 96h48l8 18H28z" fill="var(--trophy-main)" stroke="var(--trophy-dark)" stroke-width="3"/>
+            <rect x="24" y="114" width="72" height="12" rx="4" fill="var(--trophy-dark)"/>
+            <path d="M60 32l5 11 12 2-9 8 2 12-10-6-10 6 2-12-9-8 12-2z" fill="var(--trophy-light)" opacity="0.9"/>
+          </svg>
+        </div>
+        <h1 data-i18n="victoryTitle"></h1>
+        <p id="victory-trophy-label" class="badge"></p>
+        <p id="victory-new-highscore" class="badge" data-i18n="newHighscore" hidden></p>
+        <div class="stats">
+          <div class="stat">
+            <span data-i18n="score"></span>
+            <strong id="victory-score">0</strong>
+          </div>
+          <div class="stat">
+            <span data-i18n="bestStreak"></span>
+            <strong id="victory-streak">0</strong>
+          </div>
+          <div class="stat">
+            <span data-i18n="highscore"></span>
+            <strong id="victory-highscore">0</strong>
+          </div>
+        </div>
+        <button type="button" id="victory-again" class="primary" data-i18n="playAgain"></button>
+        <button type="button" id="victory-home" class="link" data-i18n="home"></button>
       </div>
     </section>
   </main>
@@ -1375,20 +1458,21 @@ const Logic = (() => {
     return game.lives <= 0;
   }
 
+  function isComplete(game) {
+    return game.queue.length === 0;
+  }
+
+  function trophyFor(lives) {
+    if (lives >= 3) return "gold";
+    if (lives === 2) return "silver";
+    return "bronze";
+  }
+
   function advance(game) {
-    if (!game.answered || isGameOver(game)) return false;
+    if (!game.answered || isGameOver(game) || !game.queue.length) return false;
     const previous = game.current;
     game.answered = null;
     game.played.add(previous.iso);
-    if (!game.queue.length) {
-      game.queue = shuffle(game.pool, game.rng);
-      if (game.queue.length > 1 && game.queue[game.queue.length - 1].iso === previous.iso) {
-        const i = Math.floor(game.rng() * (game.queue.length - 1));
-        const last = game.queue.length - 1;
-        [game.queue[i], game.queue[last]] = [game.queue[last], game.queue[i]];
-      }
-      game.played.clear();
-    }
     game.current = game.queue.pop();
     return true;
   }
@@ -1408,6 +1492,8 @@ const Logic = (() => {
     answer,
     advance,
     isGameOver,
+    isComplete,
+    trophyFor,
   };
 })();
 
@@ -1451,6 +1537,10 @@ if (typeof module !== "undefined" && module.exports) {
       correct: "Richtig! +{points}",
       wrong: "Falsch! Richtig ist: {name}",
       gameOver: "Spiel vorbei",
+      victoryTitle: "Alle Flaggen geschafft!",
+      trophyGold: "Goldpokal",
+      trophySilver: "Silberpokal",
+      trophyBronze: "Bronzepokal",
       newHighscore: "Neuer Highscore!",
       bestStreak: "Beste Serie",
       playAgain: "Nochmal spielen",
@@ -1529,6 +1619,10 @@ if (typeof module !== "undefined" && module.exports) {
       correct: "Correct! +{points}",
       wrong: "Wrong! The correct answer is: {name}",
       gameOver: "Game over",
+      victoryTitle: "All flags completed!",
+      trophyGold: "Gold trophy",
+      trophySilver: "Silver trophy",
+      trophyBronze: "Bronze trophy",
       newHighscore: "New high score!",
       bestStreak: "Best streak",
       playAgain: "Play again",
@@ -1619,6 +1713,15 @@ if (typeof module !== "undefined" && module.exports) {
   const overScore = $("over-score");
   const overStreak = $("over-streak");
   const overHighscore = $("over-highscore");
+  const victoryTrophy = $("victory-trophy");
+  const victoryTrophyLabel = $("victory-trophy-label");
+  const victoryNewHighscore = $("victory-new-highscore");
+  const victoryScore = $("victory-score");
+  const victoryStreak = $("victory-streak");
+  const victoryHighscore = $("victory-highscore");
+  const victoryAgain = $("victory-again");
+  const victoryHome = $("victory-home");
+  const fireworksCanvas = $("fireworks");
   const againButton = $("again-button");
   const homeButton = $("home-button");
   const creditsDialog = $("credits-dialog");
@@ -1643,6 +1746,11 @@ if (typeof module !== "undefined" && module.exports) {
   let galleryContinent = "all";
   const selectedColorFamilies = new Set();
   let galleryColorOnlyChecked = false;
+  let victoryTrophyType = "gold";
+  let fireworksFrame = null;
+  let fireworksParticles = [];
+  let fireworksResizeHandler = null;
+  const FIREWORK_COLORS = ["#ff5a5f", "#ffd166", "#06d6a0", "#4cc9f0", "#c77dff", "#ffffff"];
 
   function loadSettings() {
     let stored = {};
@@ -1843,6 +1951,16 @@ if (typeof module !== "undefined" && module.exports) {
     if (creditsDialog.open) renderCredits();
     if (currentScreen === "start") renderStart();
     if (currentScreen === "gallery") renderGallery();
+    if (currentScreen === "victory") applyVictoryTrophy();
+  }
+
+  function applyVictoryTrophy() {
+    const key = victoryTrophyType === "gold"
+      ? "trophyGold"
+      : victoryTrophyType === "silver" ? "trophySilver" : "trophyBronze";
+    victoryTrophy.className = `trophy ${victoryTrophyType}`;
+    victoryTrophy.setAttribute("aria-label", t(key));
+    victoryTrophyLabel.textContent = t(key);
   }
 
   function renderGalleryFilter() {
@@ -1927,6 +2045,97 @@ if (typeof module !== "undefined" && module.exports) {
     }
   }
 
+  function stopFireworks() {
+    if (fireworksFrame !== null && typeof cancelAnimationFrame === "function") {
+      cancelAnimationFrame(fireworksFrame);
+    }
+    fireworksFrame = null;
+    fireworksParticles = [];
+    if (fireworksResizeHandler) {
+      window.removeEventListener("resize", fireworksResizeHandler);
+      fireworksResizeHandler = null;
+    }
+    if (fireworksCanvas && typeof fireworksCanvas.getContext === "function") {
+      const ctx = fireworksCanvas.getContext("2d");
+      if (ctx) ctx.clearRect(0, 0, fireworksCanvas.width, fireworksCanvas.height);
+    }
+  }
+
+  function startFireworks() {
+    stopFireworks();
+    if (typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!fireworksCanvas || typeof fireworksCanvas.getContext !== "function") return;
+    const ctx = fireworksCanvas.getContext("2d");
+    if (!ctx || typeof requestAnimationFrame !== "function") return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    let width = 0;
+    let height = 0;
+    const resize = () => {
+      width = window.innerWidth;
+      height = window.innerHeight;
+      fireworksCanvas.width = Math.floor(width * dpr);
+      fireworksCanvas.height = Math.floor(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+    resize();
+    fireworksResizeHandler = resize;
+    window.addEventListener("resize", resize);
+    let lastTime = 0;
+    let nextBurst = 0;
+    const spawnBurst = () => {
+      const x = width * (0.12 + Math.random() * 0.76);
+      const y = height * (0.1 + Math.random() * 0.45);
+      const color = FIREWORK_COLORS[Math.floor(Math.random() * FIREWORK_COLORS.length)];
+      const count = 42 + Math.floor(Math.random() * 24);
+      for (let i = 0; i < count; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = 1.4 + Math.random() * 4.2;
+        fireworksParticles.push({
+          x,
+          y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          color,
+          life: 1,
+          decay: 0.009 + Math.random() * 0.012,
+          radius: 1.2 + Math.random() * 1.8,
+        });
+      }
+    };
+    const frame = (now) => {
+      if (currentScreen !== "victory") return;
+      if (!lastTime) lastTime = now;
+      const dt = Math.min((now - lastTime) / 16.67, 3);
+      lastTime = now;
+      ctx.clearRect(0, 0, width, height);
+      if (now >= nextBurst) {
+        spawnBurst();
+        nextBurst = now + 320 + Math.random() * 480;
+      }
+      for (let i = fireworksParticles.length - 1; i >= 0; i--) {
+        const particle = fireworksParticles[i];
+        particle.x += particle.vx * dt;
+        particle.y += particle.vy * dt;
+        particle.vy += 0.055 * dt;
+        particle.vx *= 0.985;
+        particle.vy *= 0.985;
+        particle.life -= particle.decay * dt;
+        if (particle.life <= 0) {
+          fireworksParticles.splice(i, 1);
+          continue;
+        }
+        ctx.globalAlpha = Math.max(0, particle.life);
+        ctx.fillStyle = particle.color;
+        ctx.beginPath();
+        ctx.arc(particle.x, particle.y, particle.radius, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+      fireworksFrame = requestAnimationFrame(frame);
+    };
+    fireworksFrame = requestAnimationFrame(frame);
+  }
+
   function showScreen(name) {
     currentScreen = name;
     for (const section of document.querySelectorAll(".screen")) {
@@ -1935,6 +2144,8 @@ if (typeof module !== "undefined" && module.exports) {
     renderBrand();
     if (name === "start") renderStart();
     if (name === "gallery") renderGallery();
+    if (name === "victory") startFireworks();
+    else stopFireworks();
   }
 
   function renderStart() {
@@ -2252,11 +2463,15 @@ if (typeof module !== "undefined" && module.exports) {
       finishGame();
       return;
     }
+    if (Logic.isComplete(game)) {
+      finishVictory();
+      return;
+    }
     Logic.advance(game);
     renderRound();
   }
 
-  function finishGame() {
+  function recordRound() {
     const entries = settings.scores[gameHighscoreKey] || [];
     const previous = entries.reduce((max, entry) => Math.max(max, entry.score), 0);
     const isNewHighscore = !DEBUG && game.score > previous;
@@ -2271,16 +2486,40 @@ if (typeof module !== "undefined" && module.exports) {
       }
       saveSettings();
     }
+    return {
+      isNewHighscore,
+      highscore: DEBUG ? previous : Math.max(previous, game.score),
+    };
+  }
+
+  function finishGame() {
+    const result = recordRound();
     overScore.textContent = game.score;
     overStreak.textContent = game.bestStreak;
-    overHighscore.textContent = DEBUG ? previous : Math.max(previous, game.score);
-    newHighscoreEl.hidden = !isNewHighscore;
+    overHighscore.textContent = result.highscore;
+    newHighscoreEl.hidden = !result.isNewHighscore;
     clearFlag();
     colorView.replaceChildren();
     colorView.hidden = true;
     flagFrame.classList.remove("debug");
     flagFrame.classList.remove("color-reveal");
     showScreen("over");
+  }
+
+  function finishVictory() {
+    const result = recordRound();
+    victoryTrophyType = Logic.trophyFor(game.lives);
+    applyVictoryTrophy();
+    victoryScore.textContent = game.score;
+    victoryStreak.textContent = game.bestStreak;
+    victoryHighscore.textContent = result.highscore;
+    victoryNewHighscore.hidden = !result.isNewHighscore;
+    clearFlag();
+    colorView.replaceChildren();
+    colorView.hidden = true;
+    flagFrame.classList.remove("debug");
+    flagFrame.classList.remove("color-reveal");
+    showScreen("victory");
   }
 
   function renderCredits() {
@@ -2406,7 +2645,9 @@ if (typeof module !== "undefined" && module.exports) {
   });
   startButton.addEventListener("click", startGame);
   againButton.addEventListener("click", startGame);
+  victoryAgain.addEventListener("click", startGame);
   homeButton.addEventListener("click", () => showScreen("start"));
+  victoryHome.addEventListener("click", () => showScreen("start"));
   creditsButton.addEventListener("click", openCredits);
   creditsClose.addEventListener("click", () => creditsDialog.close());
   creditsDialog.addEventListener("click", (event) => {
