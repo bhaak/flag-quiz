@@ -32,14 +32,7 @@
   <header class="topbar">
     <button type="button" class="brand" id="brand">Flaggen-Quiz</button>
     <div class="controls">
-      <div class="segmented" id="lang-switch" role="group" aria-label="Sprache">
-        <button type="button" data-lang="de">DE</button>
-        <button type="button" data-lang="en">EN</button>
-      </div>
-      <div class="segmented" id="theme-switch" role="group" aria-label="Design">
-        <button type="button" data-theme="light" data-i18n="themeLight">Hell</button>
-        <button type="button" data-theme="dark" data-i18n="themeDark">Dunkel</button>
-      </div>
+      <button type="button" id="settings-button" class="settings-button" aria-label="Einstellungen">⚙</button>
     </div>
   </header>
 
@@ -220,6 +213,27 @@
     <div class="dialog-actions">
       <button type="button" id="abort-cancel" class="link" data-i18n="abortKeepPlaying"></button>
       <button type="button" id="abort-confirm" class="primary" data-i18n="abortGame"></button>
+    </div>
+  </dialog>
+
+  <dialog id="settings-dialog" class="credits-dialog settings-dialog">
+    <div class="dialog-head">
+      <h2 data-i18n="settingsLabel"></h2>
+      <button type="button" id="settings-close" class="close-button">×</button>
+    </div>
+    <div class="settings-row">
+      <span class="option-label" data-i18n="languageLabel"></span>
+      <div class="segmented" id="lang-switch" role="group" aria-label="Sprache">
+        <button type="button" data-lang="de">DE</button>
+        <button type="button" data-lang="en">EN</button>
+      </div>
+    </div>
+    <div class="settings-row">
+      <span class="option-label" data-i18n="themeLabel"></span>
+      <div class="segmented" id="theme-switch" role="group" aria-label="Design">
+        <button type="button" data-theme="light" data-i18n="themeLight">Hell</button>
+        <button type="button" data-theme="dark" data-i18n="themeDark">Dunkel</button>
+      </div>
     </div>
   </dialog>
 

@@ -51,6 +51,7 @@
       close: "Schließen",
       languageLabel: "Sprache",
       themeLabel: "Design",
+      settingsLabel: "Einstellungen",
       themeLight: "Hell",
       themeDark: "Dunkel",
       noResults: "Kein Land gefunden.",
@@ -133,6 +134,7 @@
       close: "Close",
       languageLabel: "Language",
       themeLabel: "Theme",
+      settingsLabel: "Settings",
       themeLight: "Light",
       themeDark: "Dark",
       noResults: "No country found.",
@@ -181,6 +183,9 @@
   const $ = (id) => document.getElementById(id);
 
   const brand = $("brand");
+  const settingsButton = $("settings-button");
+  const settingsDialog = $("settings-dialog");
+  const settingsClose = $("settings-close");
   const langSwitch = $("lang-switch");
   const themeSwitch = $("theme-switch");
   const regionSwitch = $("region-options");
@@ -420,6 +425,8 @@
     }
     langSwitch.setAttribute("aria-label", t("languageLabel"));
     themeSwitch.setAttribute("aria-label", t("themeLabel"));
+    settingsButton.setAttribute("aria-label", t("settingsLabel"));
+    settingsClose.setAttribute("aria-label", t("close"));
     renderRegionOptions();
     applyModeSettings();
     for (const button of langSwitch.querySelectorAll("button")) {
@@ -1130,7 +1137,20 @@
     startButton.disabled = !settings.player;
   });
 
+  function openSettings() {
+    if (typeof settingsDialog.showModal === "function") {
+      if (!settingsDialog.open) settingsDialog.showModal();
+    } else {
+      settingsDialog.setAttribute("open", "");
+    }
+  }
+
   brand.addEventListener("click", openAbortDialog);
+  settingsButton.addEventListener("click", openSettings);
+  settingsClose.addEventListener("click", () => settingsDialog.close());
+  settingsDialog.addEventListener("click", (event) => {
+    if (event.target === settingsDialog) settingsDialog.close();
+  });
   abortCancel.addEventListener("click", () => abortDialog.close());
   abortConfirm.addEventListener("click", () => {
     abortDialog.close();

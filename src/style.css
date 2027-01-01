@@ -361,6 +361,34 @@ a:focus-visible {
   letter-spacing: 0.04em;
 }
 
+.settings-button {
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 1.1rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.settings-button:hover {
+  background: var(--surface-2);
+}
+
+.settings-dialog {
+  width: min(92vw, 380px);
+}
+
+.settings-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 16px;
+}
+
 .primary:disabled {
   opacity: 0.5;
   cursor: not-allowed;

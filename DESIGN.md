@@ -60,6 +60,8 @@ steht im Datensatz.
   Sprache, zum Beispiel findet „Germany" auch im deutschen Modus „Deutschland".
 - **Flaggen:** Dünner neutraler Rahmen, damit weiße Flaggen wie Japan oder
   Polen auch im Light-Theme sichtbar bleiben.
+- **Sprache/Theme:** Beide Umschalter liegen im Zahnrad-Menü oben rechts
+  (Dialog „Einstellungen“).
 - **Sprache:** Alle UI-Texte über ein Wörterbuch. Wahl wird gespeichert.
 - **Theme:** Farben als CSS-Variablen, `data-theme` am `<html>`-Element.
   Ohne gespeicherte Wahl gilt `prefers-color-scheme`.

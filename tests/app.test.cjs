@@ -192,6 +192,9 @@ function createHarness(initialStorage = {}, search = "", random = null) {
   }
 
   const brand = el("button", "brand");
+  el("button", "settings-button");
+  el("dialog", "settings-dialog");
+  el("button", "settings-close");
   const langSwitch = el("div", "lang-switch");
   langSwitch.append(el("button", "", { lang: "de" }), el("button", "", { lang: "en" }));
   const themeSwitch = el("div", "theme-switch");
@@ -405,6 +408,20 @@ test("default player name follows language and custom names persist", () => {
   assert.equal(h.$("player-name").value, "Anna");
   enterName(h, "");
   assert.equal(h.$("start-button").disabled, true);
+});
+
+test("settings dialog contains language and theme switches", () => {
+  const h = createHarness();
+  assert.equal(h.$("settings-button").getAttribute("aria-label"), "Einstellungen");
+  h.click(h.$("settings-button"));
+  assert.equal(h.$("settings-dialog").open, true);
+  h.click(h.themeSwitch.children[1]);
+  assert.equal(h.context.document.documentElement.dataset.theme, "dark");
+  h.click(h.langSwitch.children[1]);
+  assert.equal(h.context.document.documentElement.lang, "en");
+  assert.equal(h.$("settings-button").getAttribute("aria-label"), "Settings");
+  h.click(h.$("settings-close"));
+  assert.equal(h.$("settings-dialog").open, false);
 });
 
 test("full round flow: search, correct answer, wrong answer, game over", () => {
